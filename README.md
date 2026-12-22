@@ -15,15 +15,15 @@ RoutePilot is an intelligent web-based journey planning application designed to 
 
 ## Tech Stack
 
-**Language:** Python
-**Backend:** FastAPI  
-**Frontend:** HTML, CSS, JavaScript  
-**Database:** SQLite  
-**Maps & Visualization:** Leaflet, OpenStreetMap  
-**Geocoding:** Nominatim, Open-Meteo Geocoding API  
-**Routing:** Valhalla Routing API  
-**Weather:** Open-Meteo API  
-**ASGI Server:** Uvicorn
+- **Language:** Python
+- **Backend:** FastAPI
+- **Frontend:** HTML, CSS, JavaScript
+- **Database:** SQLite
+- **Maps & Visualization:** Leaflet, OpenStreetMap
+- **Geocoding:** Nominatim, Open-Meteo Geocoding API
+- **Routing:** Valhalla Routing API
+- **Weather:** Open-Meteo API
+- **Server:** Uvicorn
 
 ## Installation and Setup
 
