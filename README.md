@@ -9,38 +9,11 @@ RoutePilot is an intelligent web-based journey planning application designed to 
 - **Interactive Maps:** Visualize routes using Leaflet and OpenStreetMap.
 - **Weather Insights:** Get weather information relevant to your journey.
 - **Fuel Cost Estimation:** Estimate fuel expenses for planned journeys.
-- **Nearby Places:** Discover useful places along your journey.
 - **Saved Journeys:** Save, revisit, and manage planned journeys.
 - **Travel Analytics:** Track completed trips, distance, duration, and travel statistics.
 - **Personalized Settings:** Customize application appearance and journey preferences.
 
-## Tech Stack
 
-| Category | Technologies |
-|---|---|
-| Backend | Python, FastAPI |
-| Frontend | HTML, CSS, JavaScript |
-| Database | SQLite |
-| Maps | Leaflet, OpenStreetMap |
-| Geocoding | Nominatim, Open-Meteo |
-| Routing | Valhalla Routing API |
-| Weather | Open-Meteo API |
-| Server | Uvicorn |
-
-## Project Structure
-
-    RoutePilot/
-    │
-    ├── main.py
-    ├── requirements.txt
-    ├── README.md
-    ├── .gitignore
-    │
-    └── templates/
-        ├── index.html
-        ├── saved_journeys.html
-        ├── travel_analytics.html
-        └── settings.html
 
 ## Installation and Setup
 
@@ -80,15 +53,4 @@ The SQLite database and required tables are automatically created when the appli
 - [Open-Meteo](https://open-meteo.com/) – Weather information and geocoding.
 - [Valhalla](https://valhalla.github.io/valhalla/) – Route calculation.
 
-An active internet connection is required for external API services.
 
-## Future Scope
-
-- User authentication and personalized accounts.
-- Real-time traffic and road disruption intelligence.
-- Advanced route recommendations.
-- Enhanced journey insights and analytics.
-
-## License
-
-No open-source license has been specified for this project.
