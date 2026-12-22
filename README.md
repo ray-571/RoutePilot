@@ -16,7 +16,6 @@ RoutePilot is an intelligent web-based journey planning application designed to 
 ## Tech Stack
 
 **Language:** Python
-
 **Backend:** FastAPI  
 **Frontend:** HTML, CSS, JavaScript  
 **Database:** SQLite  
