@@ -1,0 +1,1778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoutePilot | Smart Journey Planner</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+    --primary:#2F80ED; --primary-dark:#216AC5; --navy:#163A5F;
+    --background:#F7F9FC; --white:#FFF; --text:#263B53;
+    --muted:#8290A3; --border:#E5EAF1; --light-blue:#EFF6FF;
+    --success:#16865B; --danger:#D64545;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--background);color:var(--text);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;height:100vh;background:#FFF;border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:1000;transition:transform .3s}
+.brand{height:76px;display:flex;align-items:center;gap:11px;padding:0 25px;border-bottom:1px solid var(--border)}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:var(--light-blue);color:var(--primary);display:grid;place-items:center;font-size:21px}
+.brand-name{font-size:22px;font-weight:750;letter-spacing:-.6px;color:var(--navy)}
+.brand-name span{color:var(--primary)}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--muted);padding:28px 25px 12px}
+.nav-links{padding:0 13px}
+.nav-link{width:100%;display:flex;align-items:center;gap:13px;padding:13px 14px;margin-bottom:5px;text-decoration:none;color:#65758A;font-size:13px;font-weight:550;border-radius:8px;border:0;background:transparent;text-align:left}
+.nav-link:hover,.nav-link.active{background:var(--light-blue);color:var(--primary)}
+.nav-icon{width:21px;font-size:17px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding:17px;border-top:1px solid var(--border)}
+.profile{display:flex;align-items:center;gap:11px;padding:8px}
+.profile-avatar{width:37px;height:37px;background:#E8F1FF;color:var(--primary);border-radius:50%;display:grid;place-items:center;font-weight:700}
+.profile-name{font-size:12px;font-weight:650;color:var(--navy)}
+.profile-role{font-size:11px;color:var(--muted);margin-top:3px}
+.main{margin-left:250px;min-height:100vh}
+.topbar{height:0;padding:0;border:0;background:transparent}
+.topbar-left{display:none}
+.mobile-menu{display:none;border:0;background:transparent;color:var(--navy);font-size:23px}
+.page-content{max-width:1600px;margin:auto;padding:30px 35px}
+.welcome{margin-bottom:24px}
+.welcome h1{font-size:25px;color:var(--navy);letter-spacing:-.5px}
+.welcome p{color:var(--muted);font-size:13px;margin-top:7px}
+.search-card,.cost-estimator,.route-panel,.map-card,.feature-panel{background:#FFF;border:1px solid var(--border);border-radius:12px}
+.section-heading{font-size:15px;font-weight:650;color:var(--navy)}
+.section-description{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
+.search-card{padding:23px;margin-bottom:22px}
+.search-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px;gap:16px;align-items:end;margin-top:22px}
+.input-group label,.cost-input-group label{display:block;font-size:12px;font-weight:650;color:var(--text);margin-bottom:9px}
+.input-wrapper{position:relative}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--primary);font-size:16px;pointer-events:none}
+.input-wrapper input{width:100%;height:45px;padding:0 13px 0 39px;border:1px solid #DCE3ED;border-radius:7px;outline:none;color:var(--text);font-size:12px}
+.input-wrapper input:focus,.cost-input-group input:focus,.filter-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,128,237,.09)}
+.suggestions-list{display:none;position:absolute;top:calc(100% + 6px);left:0;width:100%;background:#FFF;border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(22,58,95,.12);z-index:1500;max-height:250px;overflow-y:auto}
+.suggestions-list.show{display:block}
+.suggestion-item{width:100%;display:flex;gap:11px;padding:12px 13px;border:0;border-bottom:1px solid #F0F3F7;background:#FFF;text-align:left}
+.suggestion-item:hover{background:#F2F7FF}
+.suggestion-icon{color:var(--primary)}
+.suggestion-details{min-width:0}
+.suggestion-name,.suggestion-address{display:block;line-height:1.4}
+.suggestion-name{color:var(--navy);font-size:12px;font-weight:650}
+.suggestion-address{color:var(--muted);font-size:10px;margin-top:3px}
+.suggestion-message{padding:13px;font-size:11px;color:var(--muted);text-align:center}
+.search-button{height:45px;background:var(--primary);border:0;color:#FFF;border-radius:7px;font-size:12px;font-weight:650}
+.search-button:hover{background:var(--primary-dark)}
+.search-button:disabled{opacity:.65;cursor:not-allowed}
+.search-status{font-size:12px;color:var(--muted);margin-top:15px;min-height:17px}
+.search-status.error{color:var(--danger)}
+.search-status.success{color:var(--success)}
+.cost-estimator{padding:22px;margin-bottom:22px}
+.cost-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.cost-input-group input{width:100%;height:43px;border:1px solid #DCE3ED;border-radius:7px;padding:0 12px;outline:none;color:var(--text);font-size:13px}
+.cost-note{font-size:10px;color:var(--muted);margin-top:13px;line-height:1.6}
+.workspace{display:grid;grid-template-columns:350px minmax(0,1fr);gap:20px;align-items:stretch}
+.route-panel{padding:21px;min-height:520px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.route-count{background:var(--light-blue);color:var(--primary);padding:4px 9px;font-size:10px;border-radius:15px;font-weight:650}
+.route-subtitle{color:var(--muted);font-size:11px;margin-bottom:20px}
+.empty-state{text-align:center;padding:75px 12px;color:var(--muted)}
+.empty-icon{width:58px;height:58px;border-radius:15px;background:var(--light-blue);display:grid;place-items:center;font-size:25px;margin:0 auto 17px;color:var(--primary)}
+.empty-state h3{font-size:13px;color:var(--navy);margin-bottom:7px}
+.empty-state p{font-size:11px;line-height:1.7}
+.route-card{padding:16px;border:1px solid var(--border);border-radius:9px;margin-bottom:12px;cursor:pointer;transition:.2s}
+.route-card:hover{border-color:#A9C9F5;background:#F9FBFF}
+.route-card.active{border:1.5px solid var(--primary);background:#F2F7FF}
+.route-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.route-name{font-size:12px;font-weight:700;color:var(--navy)}
+.recommended{font-size:9px;color:var(--success);background:#EAF7F1;padding:4px 7px;border-radius:4px}
+.route-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+.metric-label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+.metric-value{font-size:17px;font-weight:700;color:var(--navy)}
+.fuel-cost-metric{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--border)}
+.fuel-cost-value{font-size:19px;font-weight:750;color:var(--success)}
+.route-select-hint{font-size:10px;color:var(--muted);margin-top:13px;padding-top:10px;border-top:1px solid var(--border)}
+.map-card{padding:11px;min-width:0;min-height:520px}
+.map-header{padding:8px 10px 14px;display:flex;align-items:center;justify-content:space-between}
+.map-title{font-size:13px;font-weight:650;color:var(--navy)}
+.map-label{font-size:10px;color:var(--muted)}
+#map{width:100%;height:465px;border-radius:8px;z-index:1}
+.map-legend{display:flex;flex-wrap:wrap;gap:16px;padding:13px 10px 5px;font-size:10px;color:var(--muted)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-line{width:18px;height:4px;border-radius:5px;background:var(--primary)}
+.legend-line.alternative{background:#F2994A}
+.feature-panel{padding:22px;margin-top:22px}
+.feature-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.feature-status{font-size:10px;color:var(--muted);background:#F1F4F8;padding:5px 9px;border-radius:20px;white-space:nowrap}
+.feature-description{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:17px}
+.feature-empty{padding:20px;background:#F8FAFD;border:1px solid #E8EDF4;border-radius:10px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}
+.weather-section{margin-top:22px}
+.weather-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.weather-value{background:#F7F9FC;border-radius:8px;padding:12px;min-width:0}
+.weather-value span{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.weather-value strong{color:var(--navy);font-size:14px;overflow-wrap:anywhere}
+.category-section{border-top:1px solid var(--border);padding-top:19px;margin-top:19px;scroll-margin-top:15px}
+.category-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.category-title{color:var(--navy);font-size:13px;font-weight:700}
+.category-count{color:var(--muted);font-size:10px;margin-top:4px}
+.category-filters{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+.category-btn{border:1px solid #DCE5F0;background:#FFF;color:#607187;border-radius:20px;padding:9px 14px;font-size:11px;font-weight:600}
+.category-btn:hover,.category-btn.active{background:var(--light-blue);border-color:#A9C9F5;color:var(--primary)}
+.places-summary{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.summary-chip{background:#F7F9FC;border:1px solid #E8EDF4;border-radius:8px;padding:9px 12px;font-size:11px;color:#65758A}
+.summary-chip strong{color:var(--navy);font-size:14px;margin-right:4px}
+.places-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px;margin-top:14px}
+.place-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:#FFF;transition:.2s}
+.place-card:hover{border-color:#C7D8EE;box-shadow:0 5px 16px rgba(22,58,95,.06)}
+.place-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.place-name{font-size:12px;font-weight:700;color:var(--navy);line-height:1.5;overflow-wrap:anywhere}
+.place-category{font-size:9px;color:var(--primary);background:var(--light-blue);padding:5px 7px;border-radius:5px;white-space:nowrap}
+.place-address{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px}
+.place-distance{font-size:10px;color:var(--success);font-weight:650;margin-top:10px}
+.loading-state{display:flex;align-items:center;gap:13px;padding:18px;background:#F7F9FC;border:1px solid #E8EDF4;border-radius:10px;color:var(--muted);font-size:11px}
+.loader{width:24px;height:24px;flex-shrink:0;border:3px solid #DCE8F6;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.explore-toolbar{background:#F8FAFD;border:1px solid #E7EDF5;border-radius:10px;padding:16px;margin:15px 0}
+.toolbar-heading{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:12px}
+.filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.filter-group label{display:block;font-size:10px;font-weight:650;color:#607187;margin-bottom:6px}
+.filter-control{width:100%;height:38px;border:1px solid #DCE3ED;border-radius:6px;background:#FFF;color:var(--text);padding:0 9px;font-size:11px;outline:none;min-width:0}
+.filter-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.filter-result-count{font-size:10px;color:var(--muted)}
+.reset-filters{border:1px solid #DCE5F0;background:#FFF;color:#607187;border-radius:6px;padding:7px 11px;font-size:10px;font-weight:650}
+.reset-filters:hover{background:var(--light-blue);color:var(--primary)}
+.category-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}
+.subcategory-wrap{display:flex;align-items:center;gap:8px}
+.subcategory-wrap label{font-size:10px;color:var(--muted);white-space:nowrap}
+.subcategory-select{height:34px;border:1px solid #DCE3ED;border-radius:6px;background:#FFF;padding:0 9px;color:var(--text);font-size:10px;max-width:190px}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #EDF0F5}
+.pagination-info{font-size:10px;color:var(--muted)}
+.pagination-buttons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.page-btn{min-width:30px;height:29px;border:1px solid #DCE5F0;background:#FFF;color:#607187;border-radius:5px;font-size:10px;padding:0 8px}
+.page-btn:hover:not(:disabled),.page-btn.active{background:var(--light-blue);border-color:#A9C9F5;color:var(--primary)}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.footer{text-align:center;color:var(--muted);font-size:10px;padding:22px 10px;line-height:1.8}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,35,60,.35);z-index:999}
+/* LIVE MONITORING + JOURNEY ACTIONS */
+.journey-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:16px;
+}
+.action-btn {
+    border:1px solid #DCE5F0;
+    background:#FFF;
+    color:#52677F;
+    border-radius:7px;
+    padding:10px 14px;
+    font-size:11px;
+    font-weight:650;
+}
+.action-btn.primary {
+    background:var(--primary);
+    border-color:var(--primary);
+    color:#FFF;
+}
+.action-btn.success {
+    background:#EAF7F1;
+    border-color:#BDE5D1;
+    color:var(--success);
+}
+.action-btn.danger {
+    background:#FFF1F1;
+    border-color:#F2CACA;
+    color:var(--danger);
+}
+.action-btn:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+}
+.monitor-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin:15px 0;
+}
+.monitor-stat {
+    background:#F7F9FC;
+    border:1px solid #E8EDF4;
+    border-radius:9px;
+    padding:13px;
+}
+.monitor-stat span {
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-bottom:6px;
+}
+.monitor-stat strong {
+    color:var(--navy);
+    font-size:17px;
+}
+.monitor-message {
+    padding:12px 14px;
+    background:#F7F9FC;
+    border:1px solid #E8EDF4;
+    border-radius:8px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+}
+.monitor-message.warning {
+    background:#FFF8E9;
+    border-color:#F2D9A4;
+    color:#986B16;
+}
+.monitor-message.error {
+    background:#FFF1F1;
+    border-color:#F2CACA;
+    color:var(--danger);
+}
+.monitor-message.success {
+    background:#EAF7F1;
+    border-color:#BDE5D1;
+    color:var(--success);
+}
+@media(max-width:550px) {
+    .monitor-grid {grid-template-columns:1fr 1fr}
+    .journey-actions .action-btn {flex:1}
+}
+
+/* DARK THEME */
+body.dark {
+    --background:#111C2B;
+    --white:#19283B;
+    --text:#DCE6F2;
+    --muted:#9BAEC3;
+    --border:#2B3C51;
+    --light-blue:#203B5D;
+    background:var(--background);
+    color:var(--text);
+}
+body.dark .sidebar,
+body.dark .search-card,
+body.dark .cost-estimator,
+body.dark .route-panel,
+body.dark .map-card,
+body.dark .feature-panel,
+body.dark .place-card,
+body.dark .suggestions-list,
+body.dark .suggestion-item {
+    background:#19283B;
+    border-color:var(--border);
+}
+body.dark .brand-name,
+body.dark .welcome h1,
+body.dark .section-heading,
+body.dark .map-title,
+body.dark .route-name,
+body.dark .metric-value,
+body.dark .category-title,
+body.dark .place-name,
+body.dark .monitor-stat strong {
+    color:#E5EEF8;
+}
+body.dark .nav-link {color:#AFC0D3}
+body.dark .nav-link:hover,
+body.dark .nav-link.active {background:#203B5D;color:#75B4FF}
+body.dark input,
+body.dark select,
+body.dark .filter-control,
+body.dark .subcategory-select {
+    background:#142235;
+    color:#E5EEF8;
+    border-color:#354960;
+}
+body.dark .route-card {background:#19283B;border-color:var(--border)}
+body.dark .route-card.active {background:#203B5D;border-color:#4B98F0}
+body.dark .weather-value,
+body.dark .explore-toolbar,
+body.dark .monitor-stat,
+body.dark .monitor-message,
+body.dark .feature-empty,
+body.dark .summary-chip {
+    background:#142235;
+    border-color:#354960;
+    color:#B7C6D7;
+}
+body.dark .action-btn {background:#203149;color:#DCE6F2;border-color:#354960}
+body.dark .action-btn.primary {background:var(--primary);color:#FFF}
+body.dark .action-btn.success {background:#173B32;color:#8DDBB8}
+body.dark .action-btn.danger {background:#442B31;color:#FFAAAA}
+@media(max-width:1150px){
+.page-content{padding:27px 24px}
+.workspace{grid-template-columns:300px minmax(0,1fr)}
+.search-grid{grid-template-columns:1fr 1fr 135px;gap:12px}
+.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay.show{display:block}
+.main{margin-left:0}
+.topbar{height:55px;padding:0 20px}
+.topbar-left{display:flex}
+.mobile-menu{display:block}
+.page-content{padding:24px 20px}
+.workspace{grid-template-columns:1fr}
+.route-panel{min-height:auto}
+.empty-state{padding:45px 12px}
+.map-card{min-height:auto}
+#map{height:400px}
+.search-grid{grid-template-columns:1fr 1fr}
+.search-button{width:100%}
+}
+@media(max-width:550px){
+.topbar{height:58px;padding:0 15px}
+.page-content{padding:22px 14px}
+.welcome h1{font-size:21px}
+.welcome p{font-size:11px;line-height:1.6}
+.search-card,.cost-estimator,.route-panel,.feature-panel{padding:18px 15px}
+.search-grid,.cost-input-grid{grid-template-columns:1fr;gap:15px;margin-top:18px}
+.search-button{width:100%;height:46px}
+.weather-grid{grid-template-columns:1fr 1fr}
+.feature-header{align-items:flex-start;flex-direction:column}
+.category-btn{padding:8px 11px}
+.filter-grid{grid-template-columns:1fr 1fr}
+.filter-actions{align-items:flex-start;flex-direction:column}
+.places-grid{grid-template-columns:1fr}
+.pagination{align-items:flex-start;flex-direction:column}
+}
+.weather-empty {
+    padding:20px;
+    background:#F8FAFD;
+    border:1px solid #E8EDF4;
+    border-radius:10px;
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.7;
+}
+body.dark .weather-empty {
+    background:#142235;
+    border-color:#354960;
+    color:#B7C6D7;
+}
+</style>
+</head>
+
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon">➤</div>
+        <div class="brand-name">Route<span>Pilot</span></div>
+    </div>
+
+    <div class="sidebar-label">MAIN MENU</div>
+    <nav class="nav-links">
+        <a href="/" class="nav-link active">
+            <span class="nav-icon">⌖</span>Plan Journey
+        </a>
+
+        <a href="/saved-journeys" class="nav-link">
+            <span class="nav-icon">▣</span>Saved Journeys
+        </a>
+
+        <a href="/travel-analytics" class="nav-link">
+            <span class="nav-icon">▥</span>Travel Analytics
+        </a>
+    </nav>
+
+    <div class="sidebar-label">PREFERENCES</div>
+    <nav class="nav-links">
+        <a href="/settings" class="nav-link">
+            <span class="nav-icon">⚙</span>Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="profile-avatar">RP</div>
+            <div>
+                <div class="profile-name">RoutePilot User</div>
+                <div class="profile-role">Journey Planner</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+    <div class="topbar-left"><button class="mobile-menu" onclick="toggleSidebar()">☰</button></div>
+</header>
+
+<main class="page-content">
+<section class="welcome">
+    <h1>Plan your next journey</h1>
+    <p>Find routes, estimate travel costs and discover useful places along the way.</p>
+</section>
+
+<section class="search-card">
+    <div class="section-heading">Journey Details</div>
+    <p class="section-description">Enter your starting point and destination to explore available routes.</p>
+    <form id="journeyForm">
+        <div class="search-grid">
+            <div class="input-group">
+                <label for="origin">Starting Location</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">⌖</span>
+                    <input id="origin" type="text" placeholder="Enter starting location" autocomplete="off" required>
+                    <div class="suggestions-list" id="originSuggestions"></div>
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="destination">Destination</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">⚑</span>
+                    <input id="destination" type="text" placeholder="Enter destination" autocomplete="off" required>
+                    <div class="suggestions-list" id="destinationSuggestions"></div>
+                </div>
+            </div>
+            <button class="search-button" id="searchButton" type="submit">Find Routes →</button>
+        </div>
+    </form>
+    <div class="search-status" id="searchStatus"></div>
+</section>
+
+<section class="cost-estimator">
+    <div class="section-heading">Fuel Cost Estimator</div>
+    <p class="section-description">Estimate your fuel expenses based on your vehicle mileage and current fuel price.</p>
+    <div class="cost-input-grid">
+        <div class="cost-input-group">
+            <label for="vehicleMileage">Vehicle Mileage (km/l)</label>
+            <input id="vehicleMileage" type="number" min="1" step="0.1" value="15">
+        </div>
+        <div class="cost-input-group">
+            <label for="fuelPrice">Fuel Price (₹/litre)</label>
+            <input id="fuelPrice" type="number" min="1" step="0.1" value="105">
+        </div>
+    </div>
+    <p class="cost-note">Estimated costs are indicative and depend on actual mileage, fuel prices and driving conditions.</p>
+</section>
+
+<section class="workspace">
+    <aside class="route-panel">
+        <div class="panel-heading">
+            <div class="section-heading">Available Routes</div>
+            <span class="route-count" id="routeCount">0 Routes</span>
+        </div>
+        <p class="route-subtitle">Compare available routes and select one to explore.</p>
+        <div id="routeResults">
+            <div class="empty-state">
+                <div class="empty-icon">⌖</div>
+                <h3>Your journey starts here</h3>
+                <p>Enter your starting location and destination to see available routes and compare travel durations.</p>
+            </div>
+        </div>
+    </aside>
+
+    <section class="map-card">
+        <div class="map-header">
+            <div class="map-title">Journey Map</div>
+            <div class="map-label">OpenStreetMap</div>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+            <div class="legend-item"><span class="legend-line"></span>Selected Route</div>
+            <div class="legend-item"><span class="legend-line alternative"></span>Alternative Route</div>
+        </div>
+    </section>
+</section>
+<section class="feature-panel" id="liveMonitoring">
+    <div class="feature-header">
+        <div>
+            <div class="section-heading">Live Journey Monitoring</div>
+            <p class="feature-description">
+                Track your current location during your journey and monitor your progress along the selected route.
+            </p>
+        </div>
+        <span class="feature-status" id="monitorStatus">Not started</span>
+    </div>
+
+    <div class="monitor-grid">
+        <div class="monitor-stat">
+            <span>GPS Distance Travelled</span>
+            <strong id="actualDistance">0.0 km</strong>
+        </div>
+        <div class="monitor-stat">
+            <span>Journey Duration</span>
+            <strong id="actualDuration">0 min</strong>
+        </div>
+        <div class="monitor-stat">
+            <span>Distance from Route</span>
+            <strong id="routeDeviation">--</strong>
+        </div>
+    </div>
+
+    <div class="monitor-message" id="monitorMessage">
+        Calculate a route and start live monitoring when you are ready.
+    </div>
+
+    <div class="journey-actions">
+        <button class="action-btn primary" id="startMonitoring" disabled>
+            Start Monitoring
+        </button>
+        <button class="action-btn success" id="finishMonitoring" disabled>
+            Finish & Record Trip
+        </button>
+        <button class="action-btn" id="saveJourney" disabled>
+            Save Journey
+        </button>
+        <button class="action-btn" id="openGoogleMaps" disabled>
+            Open in Google Maps ↗
+        </button>
+    </div>
+</section>
+
+<section class="feature-panel weather-section">
+    <div class="feature-header">
+        <div>
+            <div class="section-heading">Destination Weather</div>
+            <p class="feature-description">Current weather conditions at your selected destination.</p>
+        </div>
+    </div>
+    <div id="weatherResults"><div class="feature-empty">Weather information will appear after route calculation.</div></div>
+</section>
+
+
+<footer class="footer">
+    RoutePilot © 2026 · Smart Journey Planner<br>
+    Map data © OpenStreetMap contributors. Routing powered by Valhalla & OpenStreetMap.
+</footer>
+</main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+
+function savePlannerState() {
+    const state = {
+        origin: document.getElementById("origin").value,
+        destination: document.getElementById("destination").value,
+        mileage: document.getElementById("vehicleMileage").value,
+        fuelPrice: document.getElementById("fuelPrice").value,
+        routeData: currentRouteData,
+        selectedRoute: selectedRoute
+    };
+
+    sessionStorage.setItem(
+        PLANNER_STATE_KEY,
+        JSON.stringify(state)
+    );
+}
+
+function restorePlannerState() {
+    const saved = sessionStorage.getItem(PLANNER_STATE_KEY);
+
+    if (!saved) return;
+
+    try {
+        const state = JSON.parse(saved);
+
+        document.getElementById("origin").value = state.origin || "";
+        document.getElementById("destination").value = state.destination || "";
+        document.getElementById("vehicleMileage").value = state.mileage || "15";
+        document.getElementById("fuelPrice").value = state.fuelPrice || "";
+
+        if (state.routeData && state.routeData.routes?.length) {
+            displayRoutes(state.routeData);
+
+            if (
+                Number.isInteger(state.selectedRoute) &&
+                state.selectedRoute >= 0 &&
+                state.selectedRoute < currentRoutes.length
+            ) {
+                selectRoute(state.selectedRoute);
+            }
+        }
+
+        updateFuelCosts();
+
+    } catch (error) {
+        console.error("Planner state restore failed:", error);
+    }
+}
+["origin", "destination", "vehicleMileage", "fuelPrice"].forEach(id => {
+    document.getElementById(id).addEventListener("input", savePlannerState);
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    restorePlannerState();
+});
+
+window.addEventListener("beforeunload", savePlannerState);
+/* ==========================================
+   MAP AND GLOBAL STATE
+========================================== */
+
+const map = L.map("map").setView([20.5937, 78.9629], 5);
+const routeColors = [
+    "#2F80ED",
+    "#F2994A",
+    "#27AE60",
+    "#9B51E0"
+];
+
+let standardTileLayer;
+let satelliteTileLayer;
+let activeTileLayer;
+
+
+function applyMapLayer(layerName = "standard") {
+    if (activeTileLayer) map.removeLayer(activeTileLayer);
+
+    if (layerName === "satellite") {
+        if (!satelliteTileLayer) {
+            satelliteTileLayer = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+                    maxZoom: 19,
+                    attribution: "Tiles © Esri"
+                }
+            );
+        }
+        activeTileLayer = satelliteTileLayer;
+    } else {
+        if (!standardTileLayer) {
+            standardTileLayer = L.tileLayer(
+                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }
+            );
+        }
+        activeTileLayer = standardTileLayer;
+    }
+
+    activeTileLayer.addTo(map);
+}
+
+applyMapLayer();
+
+let routeLayers = [];
+let placeMarkers = [];
+let currentRoutes = [];
+let currentRouteData = null;
+const PLANNER_STATE_KEY = "routepilot_planner_state";
+let selectedRoute = 0;
+
+
+let weatherRequestController = null;
+let routeRequestController = null;
+
+
+/* ==========================================
+   GENERAL HELPERS
+========================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#039;"
+    })[character]);
+}
+
+function setStatus(message, type = "") {
+    const element = document.getElementById("searchStatus");
+    element.textContent = message;
+    element.className = "search-status";
+    if (type) element.classList.add(type);
+}
+
+function comingSoon(name) {
+    alert(`${name} page will be available soon.`);
+}
+
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("sidebarOverlay").classList.toggle("show");
+}
+
+function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebarOverlay").classList.remove("show");
+}
+
+function resetCategoryPages() {
+    categoryOrder.forEach(category => {
+        categoryPages[category] = 1;
+    });
+}
+
+function resetExploreFilters() {
+    currentFilters = {
+        segment: "all",
+        corridor: "all",
+        search: "",
+        sort: "journey"
+    };
+
+    document.getElementById("segmentFilter").value = "all";
+    document.getElementById("corridorFilter").value = "all";
+    document.getElementById("placeSearch").value = "";
+    document.getElementById("sortFilter").value = "journey";
+
+    initializeCategorySettings();
+    updateSegmentOptions();
+}
+
+/* ==========================================
+   AUTOCOMPLETE
+========================================== */
+
+function setupAutocomplete(inputId, suggestionsId) {
+    const input = document.getElementById(inputId);
+    const container = document.getElementById(suggestionsId);
+
+    let debounceTimer = null;
+    let activeController = null;
+
+    input.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        const query = input.value.trim();
+
+        if (query.length < 2) {
+            container.classList.remove("show");
+            container.innerHTML = "";
+            if (activeController) activeController.abort();
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+            if (activeController) activeController.abort();
+            activeController = new AbortController();
+
+            container.innerHTML = `<div class="suggestion-message">Searching locations...</div>`;
+            container.classList.add("show");
+
+            try {
+                const response = await fetch(
+                    `/api/suggestions?q=${encodeURIComponent(query)}`,
+                    { signal: activeController.signal }
+                );
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "Suggestions unavailable.");
+
+                const suggestions = data.suggestions || [];
+
+                if (!suggestions.length) {
+                    container.innerHTML = `<div class="suggestion-message">No matching locations found.</div>`;
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                suggestions.forEach(suggestion => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "suggestion-item";
+                    button.innerHTML = `
+                        <span class="suggestion-icon">⌖</span>
+                        <span class="suggestion-details">
+                            <span class="suggestion-name">${escapeHTML(suggestion.name)}</span>
+                            <span class="suggestion-address">${escapeHTML(suggestion.label)}</span>
+                        </span>
+                    `;
+
+                    button.addEventListener("click", () => {
+                        input.value = suggestion.label;
+                        container.classList.remove("show");
+                        container.innerHTML = "";
+                    });
+
+                    container.appendChild(button);
+                });
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    container.innerHTML = `<div class="suggestion-message">Location suggestions unavailable.</div>`;
+                }
+            }
+        }, 350);
+    });
+
+    document.addEventListener("click", event => {
+        if (!input.contains(event.target) && !container.contains(event.target)) {
+            container.classList.remove("show");
+        }
+    });
+}
+
+setupAutocomplete("origin", "originSuggestions");
+setupAutocomplete("destination", "destinationSuggestions");
+
+/* ==========================================
+   MAP HELPERS
+========================================== */
+
+function clearPlaceMarkers() {
+    placeMarkers.forEach(marker => map.removeLayer(marker));
+    placeMarkers = [];
+}
+
+function clearMap() {
+    routeLayers.forEach(layer => map.removeLayer(layer));
+    routeLayers = [];
+    clearPlaceMarkers();
+}
+
+function getPlaceCoordinates(place) {
+    const lat = Number(place.lat);
+    const lon = Number(place.lon);
+
+    if (
+        Number.isFinite(lat) && Number.isFinite(lon) &&
+        lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180
+    ) {
+        return { lat, lon };
+    }
+
+    return null;
+}
+
+/* ==========================================
+   ROUTE DISPLAY
+========================================== */
+
+
+function displayRoutes(data) {
+    currentRouteData = data;
+    if (liveMonitoringActive) {
+        stopLiveMonitoring();
+    }
+
+    clearMap();
+
+    currentRoutes = data.routes || [];
+    selectedRoute = 0;
+
+    const results = document.getElementById("routeResults");
+    results.innerHTML = "";
+
+    document.getElementById("routeCount").textContent =
+        `${currentRoutes.length} Routes`;
+
+    const allBounds = [];
+
+    currentRoutes.forEach((route, index) => {
+        const coordinates = route.geometry.coordinates.map(
+            point => [point[1], point[0]]
+        );
+
+        const layer = L.polyline(coordinates, {
+            color: routeColors[index % routeColors.length],
+            weight: index === 0 ? 7 : 4,
+            opacity: index === 0 ? 1 : 0.55
+        }).addTo(map);
+
+        routeLayers.push(layer);
+        allBounds.push(...coordinates);
+
+        const card = document.createElement("article");
+        card.className = `route-card ${index === 0 ? "active" : ""}`;
+
+        const top = document.createElement("div");
+        top.className = "route-card-top";
+        top.innerHTML = `
+            <span class="route-name">Route Option ${index + 1}</span>
+            ${index === 0 ? '<span class="recommended">Recommended</span>' : ""}
+        `;
+
+        const metrics = document.createElement("div");
+        metrics.className = "route-metrics";
+        metrics.innerHTML = `
+            <div>
+                <span class="metric-label">Distance</span>
+                <span class="metric-value">${Number(route.distance_km).toFixed(1)} km</span>
+            </div>
+            <div>
+                <span class="metric-label">Estimated Travel Time</span>
+                <span class="metric-value">${Math.floor(route.duration_min / 60)}h ${route.duration_min % 60}m</span>
+            </div>
+            <div class="fuel-cost-metric">
+                <span class="metric-label">Estimated Fuel Cost</span>
+                <span class="fuel-cost-value" id="fuelCost${index}">₹0.00</span>
+            </div>
+        `;
+
+        const hint = document.createElement("div");
+        hint.className = "route-select-hint";
+        hint.textContent = "Select to view this route on the map";
+
+        card.append(top, metrics, hint);
+        card.addEventListener("click", () => selectRoute(index));
+
+        results.appendChild(card);
+    });
+
+    updateFuelCosts();
+
+    if (allBounds.length) {
+        map.fitBounds(allBounds, { padding: [35, 35] });
+    }
+
+    loadWeather(data.destination);
+
+    document.getElementById("startMonitoring").disabled = false;
+    document.getElementById("saveJourney").disabled = false;
+    document.getElementById("openGoogleMaps").disabled = false;
+
+    document.getElementById("finishMonitoring").disabled = true;
+
+    document.getElementById("monitorStatus").textContent = "Ready";
+
+    updateMonitorMessage(
+        "Route calculated. Start monitoring when you begin your journey."
+    );
+    savePlannerState();
+}
+
+function savePlannerState() {
+    const state = {
+        origin: document.getElementById("origin").value,
+        destination: document.getElementById("destination").value,
+        mileage: document.getElementById("vehicleMileage").value,
+        fuelPrice: document.getElementById("fuelPrice").value,
+        routeData: currentRouteData,
+        selectedRoute: selectedRoute
+    };
+
+    sessionStorage.setItem(
+        PLANNER_STATE_KEY,
+        JSON.stringify(state)
+    );
+}
+
+
+
+function selectRoute(index) {
+    if (!routeLayers[index] || !currentRoutes[index]) return;
+
+    if (liveMonitoringActive) {
+        stopLiveMonitoring();
+        updateMonitorMessage(
+            "Route selection changed. Start monitoring again for the new route."
+        );
+    }
+
+    selectedRoute = index;
+    savePlannerState();
+
+    routeLayers.forEach((layer, i) => {
+        layer.setStyle({
+            color: routeColors[i % routeColors.length],
+            weight: i === index ? 7 : 4,
+            opacity: i === index ? 1 : 0.55
+        });
+    });
+
+    document.querySelectorAll(".route-card").forEach((card, i) => {
+        card.classList.toggle("active", i === index);
+    });
+
+    map.fitBounds(routeLayers[index].getBounds(), {
+        padding: [35, 35]
+    });
+}
+
+/* ==========================================
+   FUEL COST ESTIMATOR
+========================================== */
+
+function updateFuelCosts() {
+    const mileage = parseFloat(document.getElementById("vehicleMileage").value);
+    const fuelPrice = parseFloat(document.getElementById("fuelPrice").value);
+
+    currentRoutes.forEach((route, index) => {
+        const element = document.getElementById(`fuelCost${index}`);
+        if (!element) return;
+
+        if (!Number.isFinite(mileage) || !Number.isFinite(fuelPrice) || mileage <= 0 || fuelPrice <= 0) {
+            element.textContent = "Enter valid values";
+            return;
+        }
+
+        const cost = (route.distance_km / mileage) * fuelPrice;
+        element.textContent = "₹" + cost.toLocaleString("en-IN", {
+            maximumFractionDigits: 2,
+            minimumFractionDigits: 2
+        });
+    });
+}
+
+document.getElementById("vehicleMileage").addEventListener("input", updateFuelCosts);
+document.getElementById("fuelPrice").addEventListener("input", updateFuelCosts);
+
+
+
+
+
+/* ==========================================
+   PLACE CARD AND MAP MARKER
+========================================== */
+
+function createPlaceCard(place, category, index) {
+    const name = place.name || "Unnamed place";
+    const address = place.address || "Address not available";
+
+    const distanceFromRoute = Number(place.distance_from_route_km);
+    const alongRoute = Number(place.distance_along_route_km);
+    const coords = getPlaceCoordinates(place);
+
+    const card = document.createElement("article");
+    card.className = "place-card";
+
+    const top = document.createElement("div");
+    top.className = "place-card-top";
+
+    const title = document.createElement("div");
+    title.className = "place-name";
+    title.textContent = name;
+
+    const type = document.createElement("span");
+    type.className = "place-category";
+    type.textContent = categoryIcons[category];
+
+    top.append(title, type);
+
+    const addressElement = document.createElement("p");
+    addressElement.className = "place-address";
+    addressElement.textContent = address;
+
+    card.append(top, addressElement);
+
+    if (Number.isFinite(alongRoute)) {
+        const position = document.createElement("div");
+        position.className = "place-distance";
+        position.textContent = `About ${alongRoute.toFixed(1)} km into your journey`;
+        card.appendChild(position);
+    }
+
+    if (Number.isFinite(distanceFromRoute)) {
+        const distance = document.createElement("div");
+        distance.className = "place-address";
+        distance.textContent = `${distanceFromRoute.toFixed(1)} km from route`;
+        card.appendChild(distance);
+    }
+
+    if (coords && routePilotSettings.placeMarkers) {
+        const marker = L.marker([coords.lat, coords.lon]).addTo(map);
+
+        marker.bindPopup(`
+            <strong>${escapeHTML(name)}</strong><br>
+            ${escapeHTML(categoryLabels[category])}
+        `);
+
+        marker.bindTooltip(String(index + 1));
+        placeMarkers.push(marker);
+
+        card.style.cursor = "pointer";
+
+        card.addEventListener("click", () => {
+            map.setView([coords.lat, coords.lon], 14);
+            marker.openPopup();
+        });
+    }
+
+    return card;
+}
+
+
+
+
+/* ==========================================
+   WEATHER
+========================================== */
+
+function weatherDescription(code) {
+    const descriptions = {
+        0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",
+        45:"Fog",48:"Depositing rime fog",51:"Light drizzle",
+        53:"Moderate drizzle",55:"Dense drizzle",56:"Freezing drizzle",
+        57:"Heavy freezing drizzle",61:"Light rain",63:"Moderate rain",
+        65:"Heavy rain",66:"Freezing rain",67:"Heavy freezing rain",
+        71:"Light snowfall",73:"Moderate snowfall",75:"Heavy snowfall",
+        77:"Snow grains",80:"Rain showers",81:"Moderate rain showers",
+        82:"Violent rain showers",85:"Snow showers",86:"Heavy snow showers",
+        95:"Thunderstorm",96:"Thunderstorm with hail",99:"Heavy thunderstorm with hail"
+    };
+
+    return descriptions[code] || "Weather information available";
+}
+
+async function loadWeather(destination) {
+    const container = document.getElementById("weatherResults");
+
+    if (!destination || destination.lat === undefined || destination.lon === undefined) {
+        container.innerHTML = `<div class="feature-empty">Destination coordinates are unavailable.</div>`;
+        return;
+    }
+
+    if (weatherRequestController) weatherRequestController.abort();
+    weatherRequestController = new AbortController();
+
+    const signal = weatherRequestController.signal;
+
+    container.innerHTML = `
+        <div class="loading-state"><div class="loader"></div><span>Fetching current destination weather...</span></div>
+    `;
+
+    try {
+        const params = new URLSearchParams({
+            lat: destination.lat,
+            lon: destination.lon
+        });
+
+        const response = await fetch(`/api/weather?${params.toString()}`, { signal });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail || "Weather service unavailable.");
+        if (!data.weather_available || !data.weather) throw new Error("Weather information is currently unavailable.");
+
+        const weather = data.weather;
+
+        const items = [
+            ["Conditions", weatherDescription(weather.weather_code)],
+            ["Temperature", `${weather.temperature_2m} °C`],
+            ["Feels like", `${weather.apparent_temperature} °C`],
+            ["Humidity", `${weather.relative_humidity_2m}%`],
+            ["Precipitation", `${weather.precipitation} mm`],
+            ["Wind speed", `${weather.wind_speed_10m} km/h`]
+        ];
+
+        container.innerHTML = `
+            <div class="weather-grid">
+                ${items.map(([label, value]) => `
+                    <div class="weather-value">
+                        <span>${escapeHTML(label)}</span>
+                        <strong>${escapeHTML(value)}</strong>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+
+    } catch (error) {
+        if (error.name === "AbortError") return;
+
+        container.innerHTML = `
+            <div class="feature-empty">${escapeHTML(error.message || "Unable to retrieve destination weather.")}</div>
+        `;
+
+        console.error("Destination Weather:", error);
+    }
+}
+
+/* ==========================================
+   JOURNEY SEARCH
+========================================== */
+
+
+document.getElementById("journeyForm").addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
+
+        const origin = document.getElementById("origin").value.trim();
+        const destination = document.getElementById("destination").value.trim();
+        const button = document.getElementById("searchButton");
+        const results = document.getElementById("routeResults");
+
+        if (!origin || !destination) {
+            setStatus(
+                "Please enter both starting location and destination.",
+                "error"
+            );
+            return;
+        }
+
+        if (origin.toLowerCase() === destination.toLowerCase()) {
+            setStatus(
+                "Starting location and destination must be different.",
+                "error"
+            );
+            return;
+        }
+
+        if (routeRequestController) {
+            routeRequestController.abort();
+        }
+
+        routeRequestController = new AbortController();
+
+        button.disabled = true;
+        button.textContent = "Calculating...";
+
+        setStatus("Searching locations and calculating available routes...");
+
+        clearMap();
+        currentRoutes = [];
+
+        document.getElementById("routeCount").textContent = "Loading";
+
+        document.getElementById("weatherResults").innerHTML = `
+            <div class="weather-empty">
+                Weather information will appear after route calculation.
+            </div>
+        `;
+
+        results.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">⌖</div>
+                <h3>Finding your routes</h3>
+                <p>Please wait while we calculate your journey.</p>
+            </div>
+        `;
+
+        try {
+            const params = new URLSearchParams({
+                origin: origin,
+                destination: destination
+            });
+
+            const response = await fetch(
+                `/api/route?${params.toString()}`,
+                {
+                    signal: routeRequestController.signal
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Unable to calculate your route."
+                );
+            }
+
+            if (!data.routes || !data.routes.length) {
+                throw new Error("No routes were found for this journey.");
+            }
+
+            displayRoutes(data);
+
+            setStatus(
+                `${data.routes.length} route option(s) found successfully.`,
+                "success"
+            );
+
+        } catch (error) {
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            clearMap();
+            currentRoutes = [];
+
+            results.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">!</div>
+                    <h3>No routes available</h3>
+                    <p>
+                        ${escapeHTML(
+                            error.message ||
+                            "Try checking your location names or search again later."
+                        )}
+                    </p>
+                </div>
+            `;
+
+            document.getElementById("routeCount").textContent = "0 Routes";
+
+            setStatus(error.message, "error");
+
+            console.error("Route calculation error:", error);
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Find Routes →";
+        }
+    }
+);
+
+/* ==========================================
+   MAP RESIZE
+========================================== */
+
+window.addEventListener("resize", () => map.invalidateSize());
+
+setTimeout(() => map.invalidateSize(), 200);
+
+/* ==========================================
+   ROUTEPILOT - LIVE MONITORING & ACTIONS
+========================================== */
+
+let liveMonitoringActive = false;
+let gpsWatchId = null;
+let monitoringStartTime = null;
+let lastGPSPosition = null;
+let travelledDistance = 0;
+let savedJourneyId = null;
+let currentLocationMarker = null;
+let currentAccuracyCircle = null;
+let offRouteAlertShown = false;
+let routePilotSettings = {
+    theme: "system",
+    mapLayer: "standard",
+    placeMarkers: true,
+    offRouteAlerts: true
+};
+
+function loadRoutePilotSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("routepilot_settings") || "{}");
+        routePilotSettings = { ...routePilotSettings, ...saved };
+    } catch (error) {
+        console.error("Settings could not be loaded:", error);
+    }
+
+    applyRoutePilotTheme();
+    applyMapLayer(routePilotSettings.mapLayer);
+}
+
+function applyRoutePilotTheme() {
+    const dark = routePilotSettings.theme === "dark" ||
+        (routePilotSettings.theme === "system" &&
+         window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+    document.body.classList.toggle("dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+}
+
+window.addEventListener("storage", event => {
+    if (event.key === "routepilot_settings") {
+        loadRoutePilotSettings();
+        renderAllPlaces();
+    }
+});
+
+window.addEventListener("routepilot-settings-changed", () => {
+    loadRoutePilotSettings();
+    renderAllPlaces();
+});
+
+window.matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", () => {
+        if (routePilotSettings.theme === "system") applyRoutePilotTheme();
+    });
+
+function updateMonitorMessage(message, type = "") {
+    const element = document.getElementById("monitorMessage");
+    element.textContent = message;
+    element.className = "monitor-message";
+    if (type) element.classList.add(type);
+}
+
+function updateMonitoringStats() {
+    document.getElementById("actualDistance").textContent =
+        travelledDistance.toFixed(2) + " km";
+
+    if (monitoringStartTime) {
+        const minutes = Math.floor((Date.now() - monitoringStartTime) / 60000);
+        document.getElementById("actualDuration").textContent =
+            minutes < 60 ? `${minutes} min` :
+            `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+    }
+}
+
+function haversineDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = value => value * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+
+    const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function distanceFromRoute(lat, lon) {
+    const route = currentRoutes[selectedRoute];
+    const coordinates = route?.geometry?.coordinates;
+
+    if (!coordinates || coordinates.length < 2) return null;
+
+    let minimum = Infinity;
+
+    for (let i = 0; i < coordinates.length - 1; i++) {
+        const [lon1, lat1] = coordinates[i];
+        const [lon2, lat2] = coordinates[i + 1];
+
+        const referenceLat = (lat1 + lat2 + lat) / 3;
+        const scaleX = 111.32 * Math.cos(referenceLat * Math.PI / 180);
+        const scaleY = 110.574;
+
+        const ax = lon1 * scaleX;
+        const ay = lat1 * scaleY;
+        const bx = lon2 * scaleX;
+        const by = lat2 * scaleY;
+        const px = lon * scaleX;
+        const py = lat * scaleY;
+
+        const dx = bx - ax;
+        const dy = by - ay;
+        const lengthSquared = dx * dx + dy * dy;
+
+        const t = lengthSquared
+            ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared))
+            : 0;
+
+        const closestX = ax + t * dx;
+        const closestY = ay + t * dy;
+
+        minimum = Math.min(minimum, Math.hypot(px - closestX, py - closestY));
+    }
+
+    return minimum;
+}
+
+function handleGPSPosition(position) {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const accuracy = position.coords.accuracy || 0;
+
+    if (lastGPSPosition) {
+        const segment = haversineDistance(
+            lastGPSPosition.lat, lastGPSPosition.lon, lat, lon
+        );
+
+        // Ignore inaccurate GPS jumps.
+        if (accuracy <= 100 && segment <= 1) travelledDistance += segment;
+    }
+
+    lastGPSPosition = { lat, lon };
+    updateMonitoringStats();
+
+    if (!currentLocationMarker) {
+        currentLocationMarker = L.marker([lat, lon], {
+            title: "Your current location"
+        }).addTo(map).bindPopup("Your current location");
+
+        currentAccuracyCircle = L.circle([lat, lon], {
+            radius: accuracy,
+            color: "#2F80ED",
+            fillOpacity: 0.10,
+            weight: 1
+        }).addTo(map);
+    } else {
+        currentLocationMarker.setLatLng([lat, lon]);
+        currentAccuracyCircle.setLatLng([lat, lon]);
+        currentAccuracyCircle.setRadius(accuracy);
+    }
+
+    const deviation = distanceFromRoute(lat, lon);
+
+    if (deviation !== null) {
+        document.getElementById("routeDeviation").textContent =
+            deviation.toFixed(2) + " km";
+
+        if (deviation > 0.5) {
+            document.getElementById("monitorStatus").textContent = "Off route";
+
+            if (routePilotSettings.offRouteAlerts && !offRouteAlertShown) {
+                updateMonitorMessage(
+                    "You appear to be more than 500 metres away from the selected route.",
+                    "warning"
+                );
+                offRouteAlertShown = true;
+            }
+        } else {
+            document.getElementById("monitorStatus").textContent = "On route";
+            offRouteAlertShown = false;
+            updateMonitorMessage("Your current location is along the selected route.", "success");
+        }
+    }
+
+    map.panTo([lat, lon], { animate: true, duration: 0.5 });
+}
+
+function handleGPSError(error) {
+    const messages = {
+        1: "Location permission denied. Allow location access in your browser.",
+        2: "Your current location is unavailable.",
+        3: "Location request timed out."
+    };
+
+    updateMonitorMessage(messages[error.code] || "Unable to access GPS location.", "error");
+    document.getElementById("monitorStatus").textContent = "GPS error";
+}
+
+function stopLiveMonitoring() {
+    if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+    }
+
+    liveMonitoringActive = false;
+
+    document.getElementById("startMonitoring").disabled = !currentRoutes.length;
+    document.getElementById("finishMonitoring").disabled = true;
+
+    if (monitoringStartTime) {
+        document.getElementById("monitorStatus").textContent = "Paused";
+    }
+}
+
+document.getElementById("startMonitoring").addEventListener("click", () => {
+    if (!currentRoutes.length) {
+        updateMonitorMessage("Calculate a route before starting monitoring.", "error");
+        return;
+    }
+
+    if (!navigator.geolocation) {
+        updateMonitorMessage("Geolocation is not supported by this browser.", "error");
+        return;
+    }
+
+    if (liveMonitoringActive) return;
+
+    travelledDistance = 0;
+    lastGPSPosition = null;
+    monitoringStartTime = Date.now();
+    offRouteAlertShown = false;
+
+    liveMonitoringActive = true;
+
+    document.getElementById("actualDistance").textContent = "0.00 km";
+    document.getElementById("actualDuration").textContent = "0 min";
+    document.getElementById("routeDeviation").textContent = "--";
+    document.getElementById("monitorStatus").textContent = "Starting GPS";
+
+    document.getElementById("startMonitoring").disabled = true;
+    document.getElementById("finishMonitoring").disabled = false;
+
+    updateMonitorMessage("Requesting your current location...");
+
+    gpsWatchId = navigator.geolocation.watchPosition(
+        handleGPSPosition,
+        handleGPSError,
+        {
+            enableHighAccuracy: true,
+            maximumAge: 3000,
+            timeout: 15000
+        }
+    );
+});
+
+document.getElementById("finishMonitoring").addEventListener("click", async () => {
+    if (!monitoringStartTime) return;
+
+    const duration = Math.max(0, (Date.now() - monitoringStartTime) / 60000);
+    const route = currentRoutes[selectedRoute];
+
+    stopLiveMonitoring();
+
+    document.getElementById("finishMonitoring").disabled = true;
+
+    try {
+        const response = await fetch("/api/navigation/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                journey_id: savedJourneyId,
+                origin: document.getElementById("origin").value.trim(),
+                destination: document.getElementById("destination").value.trim(),
+                actual_distance_km: Number(travelledDistance.toFixed(3)),
+                actual_duration_min: Number(duration.toFixed(2)),
+                planned_distance_km: Number(route.distance_km),
+                planned_duration_min: Number(route.duration_min),
+                route_option: selectedRoute + 1
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to record trip.");
+
+        monitoringStartTime = null;
+        document.getElementById("monitorStatus").textContent = "Completed";
+        document.getElementById("startMonitoring").disabled = false;
+
+        updateMonitorMessage("Your completed journey has been recorded successfully.", "success");
+    } catch (error) {
+        document.getElementById("startMonitoring").disabled = false;
+        updateMonitorMessage(error.message, "error");
+    }
+});
+
+document.getElementById("saveJourney").addEventListener("click", async () => {
+    const route = currentRoutes[selectedRoute];
+    if (!route) return;
+
+    const button = document.getElementById("saveJourney");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const response = await fetch("/api/journeys", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                origin: document.getElementById("origin").value.trim(),
+                destination: document.getElementById("destination").value.trim(),
+                distance_km: Number(route.distance_km),
+                duration_min: Number(route.duration_min),
+                route_option: selectedRoute + 1,
+                geometry: route.geometry
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to save journey.");
+
+        savedJourneyId = data.id ?? data.journey_id ?? null;
+        button.textContent = "✓ Journey Saved";
+        updateMonitorMessage("Journey saved successfully.", "success");
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Save Journey";
+        updateMonitorMessage(error.message, "error");
+    }
+});
+
+document.getElementById("openGoogleMaps").addEventListener("click", () => {
+    const origin = document.getElementById("origin").value.trim();
+    const destination = document.getElementById("destination").value.trim();
+
+    if (!origin || !destination) return;
+
+    const url = "https://www.google.com/maps/dir/?api=1" +
+        "&origin=" + encodeURIComponent(origin) +
+        "&destination=" + encodeURIComponent(destination) +
+        "&travelmode=driving";
+
+    window.open(url, "_blank", "noopener,noreferrer");
+});
+
+window.addEventListener("beforeunload", () => {
+    if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+});
+
+loadRoutePilotSettings();
+/* ==========================================
+   LOAD SAVED JOURNEY IN PLANNER
+========================================== */
+
+async function loadSavedJourneyFromURL() {
+
+    const params = new URLSearchParams(window.location.search);
+    const journeyId = params.get("journey_id");
+
+    if (!journeyId) {
+        return;
+    }
+
+    try {
+
+        setStatus("Loading your saved journey...");
+
+        const response = await fetch(
+            `/api/journeys/${encodeURIComponent(journeyId)}`
+        );
+
+        const journey = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                journey.detail || "Unable to load saved journey."
+            );
+        }
+
+        // Populate planner input fields.
+
+        document.getElementById("origin").value =
+            journey.origin || "";
+
+        document.getElementById("destination").value =
+            journey.destination || "";
+
+        // Retrieve saved route geometry.
+
+        let geometry = journey.geometry;
+
+        if (typeof geometry === "string") {
+            geometry = JSON.parse(geometry);
+        }
+
+        if (
+            !geometry ||
+            geometry.type !== "LineString" ||
+            !Array.isArray(geometry.coordinates) ||
+            geometry.coordinates.length < 2
+        ) {
+
+            setStatus(
+                "Saved route geometry is unavailable. Please calculate the route again.",
+                "error"
+            );
+
+            return;
+        }
+
+        const coordinates = geometry.coordinates;
+
+        const firstPoint = coordinates[0];
+        const lastPoint = coordinates[coordinates.length - 1];
+
+        // Reconstruct the route data expected by displayRoutes().
+
+        const savedRouteData = {
+
+            origin: {
+                name: journey.origin,
+                lat: firstPoint[1],
+                lon: firstPoint[0]
+            },
+
+            destination: {
+                name: journey.destination,
+                lat: lastPoint[1],
+                lon: lastPoint[0]
+            },
+
+            routes: [
+                {
+                    id: journey.route_option || 1,
+                    distance_km: Number(journey.distance_km),
+                    duration_min: Number(journey.duration_min),
+                    geometry: geometry
+                }
+            ]
+        };
+
+        // Display the original saved route without recalculating it.
+
+        displayRoutes(savedRouteData);
+
+        setStatus(
+            "Saved journey loaded successfully.",
+            "success"
+        );
+
+        // Refresh map dimensions after loading.
+
+        setTimeout(() => {
+            map.invalidateSize();
+        }, 200);
+
+    } catch (error) {
+
+        console.error("Saved Journey:", error);
+
+        setStatus(
+            error.message || "Unable to load saved journey.",
+            "error"
+        );
+    }
+}
+
+loadSavedJourneyFromURL();
+
+</script>
+</body>
+</html>

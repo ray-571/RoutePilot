@@ -1,0 +1,1452 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Analytics | RoutePilot</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function () {
+    try {
+        const settings = JSON.parse(
+            localStorage.getItem("routepilot_settings") || "{}"
+        );
+
+        const appearance =
+            settings.appearance ||
+            settings.theme ||
+            settings.colorTheme ||
+            "light";
+
+        const resolvedTheme =
+            appearance === "system" || appearance === "device"
+                ? (window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark" : "light")
+                : appearance;
+
+        document.documentElement.dataset.theme =
+            resolvedTheme === "dark" ? "dark" : "light";
+    } catch (error) {
+        document.documentElement.dataset.theme = "light";
+    }
+})();
+</script>
+
+<style>
+:root {
+    --primary:#2F80ED;
+    --primary-dark:#216AC5;
+    --navy:#163A5F;
+    --background:#F7F9FC;
+    --surface:#FFFFFF;
+    --text:#263B53;
+    --muted:#8290A3;
+    --border:#E5EAF1;
+    --light-blue:#EFF6FF;
+    --success:#16865B;
+    --danger:#D64545;
+    --warning:#D99A24;
+    --hover:#F8FAFD;
+    --shadow:0 4px 14px rgba(22,58,95,.05);
+}
+
+html[data-theme="dark"] {
+    --navy:#E5EDF8;
+    --background:#111827;
+    --surface:#1F2937;
+    --text:#DCE5F1;
+    --muted:#9CAFC3;
+    --border:#37465A;
+    --light-blue:#263B55;
+    --hover:#263548;
+    --shadow:0 4px 14px rgba(0,0,0,.16);
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:var(--background);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .2s,color .2s;
+}
+
+button {
+    font:inherit;
+    cursor:pointer;
+}
+
+a {
+    color:inherit;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position:fixed;
+    inset:0 auto 0 0;
+    width:250px;
+    height:100vh;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    z-index:1000;
+    transition:transform .3s,background .2s;
+}
+
+.brand {
+    height:76px;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:0 25px;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+}
+
+.brand-icon {
+    width:38px;
+    height:38px;
+    border-radius:10px;
+    background:var(--light-blue);
+    color:var(--primary);
+    display:grid;
+    place-items:center;
+    font-size:21px;
+}
+
+.brand-name {
+    font-size:22px;
+    font-weight:750;
+    letter-spacing:-.6px;
+    color:var(--navy);
+}
+
+.brand-name span {
+    color:var(--primary);
+}
+
+.sidebar-label {
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.2px;
+    color:var(--muted);
+    padding:28px 25px 12px;
+}
+
+.nav-links {
+    padding:0 13px;
+}
+
+.nav-link {
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:13px 14px;
+    margin-bottom:5px;
+    text-decoration:none;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:550;
+    border-radius:8px;
+    border:0;
+    background:transparent;
+    text-align:left;
+    transition:.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background:var(--light-blue);
+    color:var(--primary);
+}
+
+.nav-icon {
+    width:21px;
+    font-size:17px;
+    text-align:center;
+}
+
+.sidebar-bottom {
+    margin-top:auto;
+    padding:17px;
+    border-top:1px solid var(--border);
+}
+
+.profile {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:8px;
+}
+
+.profile-avatar {
+    width:37px;
+    height:37px;
+    background:var(--light-blue);
+    color:var(--primary);
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-weight:700;
+}
+
+.profile-name {
+    font-size:12px;
+    font-weight:650;
+    color:var(--navy);
+}
+
+.profile-role {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:3px;
+}
+
+/* MAIN LAYOUT */
+
+.main {
+    margin-left:250px;
+    min-height:100vh;
+}
+
+.topbar {
+    height:0;
+    padding:0;
+    border:0;
+}
+
+.mobile-menu {
+    display:none;
+    border:0;
+    background:transparent;
+    color:var(--navy);
+    font-size:23px;
+}
+
+.sidebar-overlay {
+    display:none;
+}
+
+.page-content {
+    max-width:1500px;
+    margin:auto;
+    padding:32px 35px;
+}
+
+.page-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.page-header h1 {
+    font-size:25px;
+    color:var(--navy);
+    letter-spacing:-.5px;
+}
+
+.page-header p {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:7px;
+    line-height:1.6;
+}
+
+.primary-button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--primary);
+    color:#FFF;
+    border:0;
+    border-radius:7px;
+    padding:11px 16px;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:650;
+    white-space:nowrap;
+    transition:.2s;
+}
+
+.primary-button:hover {
+    background:var(--primary-dark);
+}
+
+.primary-button:disabled {
+    opacity:.6;
+    cursor:wait;
+}
+
+/* STATISTICS */
+
+.stats-grid {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:13px;
+    margin-bottom:23px;
+}
+
+.stat-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:17px;
+    min-width:0;
+    transition:background .2s,border .2s;
+}
+
+.stat-label {
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:10px;
+}
+
+.stat-value {
+    font-size:23px;
+    font-weight:750;
+    color:var(--navy);
+    overflow-wrap:anywhere;
+}
+
+.stat-note {
+    font-size:10px;
+    color:var(--muted);
+    margin-top:7px;
+    line-height:1.5;
+}
+
+/* ANALYTICS GRID */
+
+.analytics-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px;
+    margin-bottom:18px;
+}
+
+.content-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:22px;
+    min-width:0;
+}
+
+.content-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.content-heading h2 {
+    font-size:15px;
+    color:var(--navy);
+}
+
+.content-heading span {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.chart-container {
+    position:relative;
+    width:100%;
+    height:260px;
+}
+
+.chart-container.small {
+    height:235px;
+}
+
+/* DESTINATIONS */
+
+.destination-list {
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.destination-item {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.destination-info {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    font-size:12px;
+}
+
+.destination-name {
+    font-weight:650;
+    color:var(--text);
+    overflow-wrap:anywhere;
+}
+
+.destination-visits {
+    color:var(--muted);
+    white-space:nowrap;
+    font-size:11px;
+}
+
+.destination-track {
+    height:7px;
+    width:100%;
+    background:var(--light-blue);
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.destination-fill {
+    height:100%;
+    background:var(--primary);
+    border-radius:20px;
+}
+
+/* SAVED OVERVIEW */
+
+.saved-overview {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:13px;
+}
+
+.saved-metric {
+    background:var(--hover);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:17px;
+}
+
+.saved-metric span {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:9px;
+}
+
+.saved-metric strong {
+    display:block;
+    color:var(--navy);
+    font-size:22px;
+}
+
+/* HISTORY TABLE */
+
+.table-wrapper {
+    width:100%;
+    overflow-x:auto;
+}
+
+.history-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:650px;
+}
+
+.history-table th {
+    text-align:left;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:650;
+    letter-spacing:.4px;
+    padding:12px 13px;
+    background:var(--hover);
+    border-bottom:1px solid var(--border);
+}
+
+.history-table td {
+    padding:14px 13px;
+    font-size:11px;
+    color:var(--text);
+    border-bottom:1px solid var(--border);
+}
+
+.history-table tr:last-child td {
+    border-bottom:0;
+}
+
+.history-table td:first-child {
+    font-weight:650;
+    color:var(--navy);
+}
+
+.table-empty {
+    text-align:center;
+    padding:35px 15px !important;
+    color:var(--muted) !important;
+}
+
+/* EMPTY / LOADING / ERROR */
+
+.empty-state,
+.loading-state,
+.error-state {
+    padding:35px 15px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.error-state {
+    color:var(--danger);
+}
+
+.footer {
+    text-align:center;
+    color:var(--muted);
+    font-size:10px;
+    padding:25px 10px;
+    line-height:1.8;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1200px) {
+    .stats-grid {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:1000px) {
+    .page-content {
+        padding:27px 24px;
+    }
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        transform:translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform:translateX(0);
+    }
+
+    .sidebar-overlay.show {
+        display:block;
+        position:fixed;
+        inset:0;
+        background:rgba(15,35,60,.45);
+        z-index:999;
+    }
+
+    .main {
+        margin-left:0;
+    }
+
+    .topbar {
+        height:55px;
+        padding:0 20px;
+        background:var(--surface);
+        border-bottom:1px solid var(--border);
+        display:flex;
+        align-items:center;
+    }
+
+    .mobile-menu {
+        display:block;
+    }
+
+    .page-content {
+        padding:24px 20px;
+    }
+}
+
+@media(max-width:650px) {
+    .page-content {
+        padding:21px 14px;
+    }
+
+    .page-header {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .page-header h1 {
+        font-size:21px;
+    }
+
+    .stats-grid {
+        grid-template-columns:1fr 1fr;
+    }
+
+    .stat-card {
+        padding:15px;
+    }
+
+    .stat-value {
+        font-size:20px;
+    }
+
+    .analytics-grid {
+        grid-template-columns:1fr;
+    }
+
+    .content-card {
+        padding:17px 14px;
+    }
+
+    .chart-container {
+        height:230px;
+    }
+
+    .saved-overview {
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:380px) {
+    .stats-grid {
+        grid-template-columns:1fr;
+    }
+}
+.action-button.danger {
+    background: #FFF1F0;
+    color: #DC4545;
+    border: 1px solid #FFD6D2;
+    padding: 7px 15px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.action-button.danger:hover {
+    background: #DC4545;
+    color: #FFFFFF;
+    border-color: #DC4545;
+    transform: translateY(-1px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"
+     onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR: SAME STRUCTURE AS SAVED JOURNEYS -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">➤</div>
+        <div class="brand-name">Route<span>Pilot</span></div>
+    </div>
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <nav class="nav-links">
+        <a href="/" class="nav-link">
+            <span class="nav-icon">⌖</span>
+            Plan Journey
+        </a>
+
+        <a href="/saved-journeys" class="nav-link">
+            <span class="nav-icon">▣</span>
+            Saved Journeys
+        </a>
+
+        <a href="/travel-analytics" class="nav-link active">
+            <span class="nav-icon">▥</span>
+            Travel Analytics
+        </a>
+    </nav>
+
+    <div class="sidebar-label">PREFERENCES</div>
+
+    <nav class="nav-links">
+        <a href="/settings" class="nav-link">
+            <span class="nav-icon">⚙</span>
+            Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="profile-avatar">RP</div>
+            <div>
+                <div class="profile-name">RoutePilot User</div>
+                <div class="profile-role">Journey Planner</div>
+            </div>
+        </div>
+    </div>
+
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <button class="mobile-menu"
+                onclick="toggleSidebar()"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                id="mobileMenuButton">☰</button>
+    </header>
+
+    <main class="page-content">
+
+        <section class="page-header">
+            <div>
+                <h1>Travel Analytics</h1>
+                <p>Understand your travel patterns, track completed journeys and explore your travel history.</p>
+            </div>
+
+            <button class="primary-button" id="refreshButton"
+                    onclick="loadAnalytics()">
+                ↻ Refresh Data
+            </button>
+        </section>
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Completed Trips</div>
+                <div class="stat-value" id="completedTrips">—</div>
+                <div class="stat-note">Successfully completed journeys</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Distance</div>
+                <div class="stat-value" id="totalDistance">—</div>
+                <div class="stat-note">Actual distance travelled</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Travel Time</div>
+                <div class="stat-value" id="totalDuration">—</div>
+                <div class="stat-note">Combined journey duration</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Average Distance</div>
+                <div class="stat-value" id="averageDistance">—</div>
+                <div class="stat-note">Average distance per trip</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Fuel Expense</div>
+                <div class="stat-value" id="fuelExpense">—</div>
+                <div class="stat-note" id="fuelExpenseNote">Recorded fuel expense</div>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+
+        <section class="analytics-grid">
+
+            <div class="content-card">
+                <div class="content-heading">
+                    <h2>Monthly Travel Activity</h2>
+                    <span>Trips per month</span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="content-heading">
+                    <h2>Travel Distance Overview</h2>
+                    <span>Recent completed trips</span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="distanceChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- DESTINATIONS AND SAVED JOURNEYS -->
+
+        <section class="analytics-grid">
+
+            <div class="content-card">
+                <div class="content-heading">
+                    <h2>Most Visited Destinations</h2>
+                    <span>Top destinations</span>
+                </div>
+
+                <div class="destination-list" id="destinationList">
+                    <div class="loading-state">Loading destinations...</div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="content-heading">
+                    <h2>Saved Journey Overview</h2>
+                    <span>Your planned routes</span>
+                </div>
+
+                <div class="saved-overview">
+
+                    <div class="saved-metric">
+                        <span>Saved Journeys</span>
+                        <strong id="savedJourneys">—</strong>
+                    </div>
+
+                    <div class="saved-metric">
+                        <span>Planned Distance</span>
+                        <strong id="plannedDistance">—</strong>
+                    </div>
+
+                </div>
+
+                <div style="margin-top:18px;">
+                    <a href="/saved-journeys" class="primary-button">
+                        View Saved Journeys →
+                    </a>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TRAVEL HISTORY -->
+
+        <section class="content-card">
+
+            <div class="content-heading">
+                <h2>Recent Travel History</h2>
+                <span id="historyCount">Completed journeys</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="history-table">
+
+                    <thead>
+                        <tr>
+                            <th>ROUTE</th>
+                            <th>DATE</th>
+                            <th>DISTANCE</th>
+                            <th>DURATION</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="4" class="table-empty">
+                                Loading travel history...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        RoutePilot © 2026 · Smart Journey Planner
+        <br>
+        Your travel statistics are based on your recorded journey history.
+    </footer>
+
+</div>
+
+<script>
+
+/* THEME MANAGEMENT */
+
+function getRoutePilotSettings() {
+    try {
+        return JSON.parse(
+            localStorage.getItem("routepilot_settings") || "{}"
+        );
+    } catch (error) {
+        return {};
+    }
+}
+
+function applyAppearance() {
+    const settings = getRoutePilotSettings();
+
+    const appearance =
+        settings.appearance ||
+        settings.theme ||
+        settings.colorTheme ||
+        "light";
+
+    let theme = "light";
+
+    if (appearance === "dark") {
+        theme = "dark";
+    } else if (appearance === "system" || appearance === "device") {
+        theme = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches ? "dark" : "light";
+    }
+
+    document.documentElement.dataset.theme = theme;
+
+    updateChartTheme();
+}
+
+window.addEventListener("storage", function(event) {
+    if (event.key === "routepilot_settings") {
+        applyAppearance();
+    }
+});
+
+window.addEventListener("routepilot-settings-changed", applyAppearance);
+
+const systemTheme = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+);
+
+systemTheme.addEventListener("change", function() {
+    const settings = getRoutePilotSettings();
+
+    const appearance =
+        settings.appearance ||
+        settings.theme ||
+        settings.colorTheme ||
+        "light";
+
+    if (appearance === "system" || appearance === "device") {
+        applyAppearance();
+    }
+});
+
+
+/* SIDEBAR */
+
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const button = document.getElementById("mobileMenuButton");
+
+    const isOpen = sidebar.classList.toggle("open");
+
+    overlay.classList.toggle("show", isOpen);
+    button.setAttribute("aria-expanded", String(isOpen));
+}
+
+function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebarOverlay").classList.remove("show");
+
+    document.getElementById("mobileMenuButton")
+        .setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeSidebar();
+    }
+});
+
+
+/* HELPERS */
+
+function formatNumber(value, decimals = 1) {
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number.toLocaleString("en-IN", {
+            minimumFractionDigits:decimals,
+            maximumFractionDigits:decimals
+        })
+        : "0";
+}
+
+function formatDuration(value) {
+    const minutes = Number(value);
+
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+        return "0 min";
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const remaining = Math.round(minutes % 60);
+
+    if (hours === 0) {
+        return `${remaining} min`;
+    }
+
+    if (remaining === 0) {
+        return `${hours}h`;
+    }
+
+    return `${hours}h ${remaining}m`;
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleDateString("en-IN", {
+        day:"2-digit",
+        month:"short",
+        year:"numeric"
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[character]);
+}
+
+
+/* CHARTS */
+
+let monthlyChart = null;
+let distanceChart = null;
+
+function getChartColors() {
+    const dark =
+        document.documentElement.dataset.theme === "dark";
+
+    return {
+        text:dark ? "#CBD5E1" : "#64748B",
+        grid:dark ? "#37465A" : "#E8EDF4",
+        primary:"#2F80ED",
+        secondary:"#55B7A2"
+    };
+}
+
+function updateChartTheme() {
+    const colors = getChartColors();
+
+    [monthlyChart, distanceChart].forEach(chart => {
+        if (!chart) return;
+
+        if (chart.options.scales?.x?.ticks) {
+            chart.options.scales.x.ticks.color = colors.text;
+        }
+
+        if (chart.options.scales?.y?.ticks) {
+            chart.options.scales.y.ticks.color = colors.text;
+        }
+
+        if (chart.options.scales?.x?.grid) {
+            chart.options.scales.x.grid.color = colors.grid;
+        }
+
+        if (chart.options.scales?.y?.grid) {
+            chart.options.scales.y.grid.color = colors.grid;
+        }
+
+        if (chart.options.plugins?.legend?.labels) {
+            chart.options.plugins.legend.labels.color = colors.text;
+        }
+
+        chart.update("none");
+    });
+}
+
+function renderMonthlyChart(activity) {
+    const colors = getChartColors();
+
+    const labels = activity.map(item =>
+        item.month_label || item.month || "Unknown"
+    );
+
+    const trips = activity.map(item =>
+        Number(item.trips) || 0
+    );
+
+    const canvas = document.getElementById("monthlyChart");
+
+    if (monthlyChart) {
+        monthlyChart.destroy();
+    }
+
+    monthlyChart = new Chart(canvas, {
+        type:"bar",
+
+        data:{
+            labels,
+
+            datasets:[{
+                label:"Completed Trips",
+                data:trips,
+                backgroundColor:colors.primary,
+                borderRadius:6,
+                maxBarThickness:35
+            }]
+        },
+
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+
+            plugins:{
+                legend:{display:false}
+            },
+
+            scales:{
+                x:{
+                    grid:{display:false},
+                    ticks:{color:colors.text}
+                },
+
+                y:{
+                    beginAtZero:true,
+                    ticks:{
+                        precision:0,
+                        color:colors.text
+                    },
+                    grid:{color:colors.grid}
+                }
+            }
+        }
+    });
+}
+
+function renderDistanceChart(history) {
+    const colors = getChartColors();
+
+    const recentTrips = [...history].slice(0, 8).reverse();
+
+    const labels = recentTrips.map((trip, index) => {
+        const destination = trip.destination || "Trip";
+        return destination.length > 15
+            ? destination.substring(0, 15) + "..."
+            : destination;
+    });
+
+    const distances = recentTrips.map(trip =>
+        Number(trip.actual_distance_km) || 0
+    );
+
+    const canvas = document.getElementById("distanceChart");
+
+    if (distanceChart) {
+        distanceChart.destroy();
+    }
+
+    distanceChart = new Chart(canvas, {
+        type:"bar",
+
+        data:{
+            labels,
+
+            datasets:[{
+                label:"Distance (km)",
+                data:distances,
+                backgroundColor:colors.secondary,
+                borderRadius:6,
+                maxBarThickness:35
+            }]
+        },
+
+        options:{
+            indexAxis:"y",
+            responsive:true,
+            maintainAspectRatio:false,
+
+            plugins:{
+                legend:{display:false}
+            },
+
+            scales:{
+                x:{
+                    beginAtZero:true,
+                    ticks:{color:colors.text},
+                    grid:{color:colors.grid}
+                },
+
+                y:{
+                    grid:{display:false},
+                    ticks:{color:colors.text}
+                }
+            }
+        }
+    });
+}
+
+
+/* SUMMARY STATISTICS */
+
+function renderSummary(summary) {
+    const trips = Number(summary.completed_trips) || 0;
+    const distance = Number(summary.total_distance_km) || 0;
+    const duration = Number(summary.total_duration_min) || 0;
+
+    const average =
+        summary.average_distance_km !== undefined
+            ? Number(summary.average_distance_km) || 0
+            : (trips ? distance / trips : 0);
+
+    document.getElementById("completedTrips").textContent =
+        trips.toLocaleString("en-IN");
+
+    document.getElementById("totalDistance").textContent =
+        `${formatNumber(distance)} km`;
+
+    document.getElementById("totalDuration").textContent =
+        formatDuration(duration);
+
+    document.getElementById("averageDistance").textContent =
+        `${formatNumber(average)} km`;
+
+    /*
+       Fuel Expense is displayed only when the backend provides
+       a recorded expense value. No expense is fabricated.
+    */
+
+    const fuelValue =
+        summary.total_fuel_expense ??
+        summary.fuel_expense ??
+        summary.total_fuel_cost;
+
+    const fuelElement = document.getElementById("fuelExpense");
+    const fuelNote = document.getElementById("fuelExpenseNote");
+
+    if (fuelValue !== undefined && fuelValue !== null) {
+        fuelElement.textContent =
+            `₹${formatNumber(fuelValue, 2)}`;
+
+        fuelNote.textContent = "Recorded fuel expense";
+    } else {
+        fuelElement.textContent = "—";
+        fuelNote.textContent = "No recorded fuel expense available";
+    }
+}
+
+
+/* DESTINATIONS */
+
+function renderDestinations(destinations) {
+    const container = document.getElementById("destinationList");
+
+    if (!destinations.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                No destination data available yet.
+            </div>
+        `;
+        return;
+    }
+
+    const maxVisits = Math.max(
+        ...destinations.map(item => Number(item.visits) || 0),
+        1
+    );
+
+    container.innerHTML = destinations.map((item, index) => {
+        const visits = Number(item.visits) || 0;
+
+        const percentage = Math.max(
+            5,
+            (visits / maxVisits) * 100
+        );
+
+        return `
+            <div class="destination-item">
+                <div class="destination-info">
+                    <span class="destination-name">
+                        ${index + 1}. ${escapeHTML(item.destination || "Unknown")}
+                    </span>
+
+                    <span class="destination-visits">
+                        ${visits} ${visits === 1 ? "visit" : "visits"}
+                    </span>
+                </div>
+
+                <div class="destination-track">
+                    <div class="destination-fill"
+                         style="width:${percentage}%"></div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+
+/* SAVED JOURNEY OVERVIEW */
+
+function renderSavedSummary(savedSummary = {}) {
+    const count = Number(savedSummary.saved_journeys) || 0;
+    const distance = Number(savedSummary.planned_distance_km) || 0;
+
+    document.getElementById("savedJourneys").textContent =
+        count.toLocaleString("en-IN");
+
+    document.getElementById("plannedDistance").textContent =
+        `${formatNumber(distance)} km`;
+}
+
+
+/* TRAVEL HISTORY */
+
+function renderHistory(history) {
+    const body = document.getElementById("historyBody");
+
+    document.getElementById("historyCount").textContent =
+        `${history.length} ${history.length === 1 ? "journey" : "journeys"}`;
+
+    if (!history.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="5" class="table-empty">
+                    No completed journeys available yet.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = history.map(trip => {
+        const origin = trip.origin || "Unknown origin";
+        const destination = trip.destination || "Unknown destination";
+
+        return `
+    <tr>
+        <td>
+            ${escapeHTML(origin)}
+            →
+            ${escapeHTML(destination)}
+        </td>
+
+        <td>${escapeHTML(formatDate(trip.completed_at))}</td>
+
+        <td>${formatNumber(trip.actual_distance_km)} km</td>
+
+        <td>
+            ${escapeHTML(formatDuration(trip.actual_duration_minutes))}
+        </td>
+
+        <td>
+            <button class="action-button danger"
+                    onclick="deleteCompletedTrip(${Number(trip.id)})">
+                Delete
+            </button>
+        </td>
+    </tr>
+`;
+    }).join("");
+}
+
+
+/* LOAD ANALYTICS */
+
+async function loadAnalytics() {
+    const button = document.getElementById("refreshButton");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try {
+        const response = await fetch("/api/analytics");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Unable to load travel analytics."
+            );
+        }
+
+        const summary = data.summary || {};
+        const activity = data.monthly_activity || [];
+        const destinations = data.top_destinations || [];
+        const history = data.history || [];
+        const savedSummary = data.saved_summary || {};
+
+        renderSummary(summary);
+        renderMonthlyChart(activity);
+        renderDistanceChart(history);
+        renderDestinations(destinations);
+        renderSavedSummary(savedSummary);
+        renderHistory(history);
+
+    } catch (error) {
+        console.error("Travel Analytics:", error);
+
+        document.getElementById("historyBody").innerHTML = `
+            <tr>
+                <td colspan="4" class="table-empty">
+                    Unable to load travel history.
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        document.getElementById("historyCount").textContent =
+            "Unable to load";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "↻ Refresh Data";
+    }
+}
+
+
+/* INITIALIZE */
+
+applyAppearance();
+loadAnalytics();
+
+async function deleteCompletedTrip(tripId) {
+
+    if (!confirm("Are you sure you want to delete this completed journey?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/completed-trips/${encodeURIComponent(tripId)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Unable to delete journey.");
+        }
+
+        await loadAnalytics();
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
+</script>
+
+</body>
+</html>

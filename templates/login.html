@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome | RoutePilot</title>
+
+<style>
+:root {
+    --blue: #2F80ED;
+    --navy: #163A5F;
+    --bg: #F7F9FC;
+    --text: #263B53;
+    --muted: #8290A3;
+    --border: #E5EAF1;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.shell {
+    width: min(960px, 100%);
+    min-height: 590px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    box-shadow: 0 18px 55px #163a5f12;
+}
+
+.brand-panel {
+    background: linear-gradient(145deg, #163A5F, #216AC5);
+    color: white;
+    padding: 54px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: #9BC8FF;
+}
+
+.brand-panel h1 {
+    font-size: 38px;
+    line-height: 1.16;
+    margin-bottom: 18px;
+}
+
+.brand-panel p {
+    color: #dceaff;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+.foot {
+    font-size: 12px;
+    color: #c8dcf5;
+}
+
+.form-panel {
+    padding: 48px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.tabs {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+}
+
+.tab {
+    border: 0;
+    background: none;
+    padding-bottom: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+
+.tab.active {
+    color: var(--blue);
+    border-color: var(--blue);
+}
+
+h2 {
+    font-size: 26px;
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.field {
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 7px;
+}
+
+.field input {
+    width: 100%;
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 13px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #2f80ed18;
+}
+
+.primary, .guest {
+    width: 100%;
+    height: 47px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    margin-top: 5px;
+}
+
+.primary:hover {
+    background: #216AC5;
+}
+
+.guest {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--navy);
+    margin-top: 12px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #9AA6B5;
+    font-size: 12px;
+    margin: 20px 0 8px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    height: 1px;
+    background: var(--border);
+    flex: 1;
+}
+
+.message {
+    font-size: 13px;
+    min-height: 20px;
+    margin-top: 13px;
+    color: #D64545;
+}
+
+.message.success {
+    color: #16865B;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 700px) {
+    .shell {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        padding: 28px;
+        min-height: 210px;
+    }
+
+    .brand-panel h1 {
+        font-size: 27px;
+        margin-top: 28px;
+    }
+
+    .foot {
+        display: none;
+    }
+
+    .form-panel {
+        padding: 34px 26px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+    <section class="brand-panel">
+
+        <div class="logo">
+            Route<span>Pilot</span>
+        </div>
+
+        <div>
+            <h1>Your journey,<br>planned smarter.</h1>
+
+            <p>
+                Compare routes, estimate travel costs,
+                check destination weather and discover
+                useful stops along the way.
+            </p>
+        </div>
+
+        <div class="foot">
+            SMART JOURNEY PLANNER · ROUTEPILOT
+        </div>
+
+    </section>
+
+    <section class="form-panel">
+
+        <div class="tabs">
+
+            <button class="tab active"
+                    id="loginTab"
+                    type="button"
+                    onclick="showForm('login')">
+                Log in
+            </button>
+
+            <button class="tab"
+                    id="registerTab"
+                    type="button"
+                    onclick="showForm('register')">
+                Create account
+            </button>
+
+        </div>
+
+        <h2 id="heading">Welcome back</h2>
+
+        <p class="sub" id="subheading">
+            Log in to access your saved journeys and travel analytics.
+        </p>
+
+        <form id="authForm">
+
+            <div class="field hidden" id="nameField">
+                <label for="name">Full name</label>
+
+                <input id="name"
+                       autocomplete="name"
+                       placeholder="Your name">
+            </div>
+
+            <div class="field">
+                <label for="email">Email address</label>
+
+                <input id="email"
+                       type="email"
+                       autocomplete="email"
+                       placeholder="you@example.com"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+
+                <input id="password"
+                       type="password"
+                       autocomplete="current-password"
+                       placeholder="Enter your password"
+                       required
+                       minlength="8">
+            </div>
+
+            <button class="primary"
+                    id="submitButton"
+                    type="submit">
+                Log in
+            </button>
+
+        </form>
+
+        <div class="message" id="message" role="status"></div>
+
+        <div class="divider">OR</div>
+
+        <button class="guest"
+                type="button"
+                onclick="continueAsGuest()">
+            Continue as Guest
+        </button>
+
+    </section>
+
+</div>
+
+<script>
+
+let mode = "login";
+
+function showForm(next) {
+
+    mode = next;
+
+    document.getElementById("loginTab")
+        .classList.toggle("active", mode === "login");
+
+    document.getElementById("registerTab")
+        .classList.toggle("active", mode === "register");
+
+    document.getElementById("nameField")
+        .classList.toggle("hidden", mode === "login");
+
+    document.getElementById("name").required =
+        mode === "register";
+
+    document.getElementById("password").autocomplete =
+        mode === "login" ? "current-password" : "new-password";
+
+    document.getElementById("heading").textContent =
+        mode === "login"
+        ? "Welcome back"
+        : "Create your RoutePilot account";
+
+    document.getElementById("subheading").textContent =
+        mode === "login"
+        ? "Log in to access your saved journeys and travel analytics."
+        : "Save your journeys and keep your travel history linked to your account.";
+
+    document.getElementById("submitButton").textContent =
+        mode === "login" ? "Log in" : "Create account";
+
+    document.getElementById("message").textContent = "";
+    document.getElementById("message").className = "message";
+}
+
+
+document.getElementById("authForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const msg = document.getElementById("message");
+    const btn = document.getElementById("submitButton");
+
+    msg.textContent = "";
+    msg.className = "message";
+
+    btn.disabled = true;
+    btn.textContent = "Please wait...";
+
+    const payload = {
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+    };
+
+    if (mode === "register") {
+        payload.name = document.getElementById("name").value.trim();
+    }
+
+    try {
+
+        const response = await fetch(`/api/auth/${mode}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Authentication failed.");
+        }
+
+        msg.textContent = "Success! Redirecting...";
+        msg.className = "message success";
+
+        window.location.href = "/";
+
+    } catch(error) {
+
+        msg.textContent = error.message;
+
+    } finally {
+
+        btn.disabled = false;
+        btn.textContent =
+            mode === "login" ? "Log in" : "Create account";
+    }
+
+});
+
+
+async function continueAsGuest() {
+
+    try {
+
+        const response = await fetch("/api/auth/me", {
+            credentials: "same-origin"
+        });
+
+        const data = await response.json();
+
+        if (data.authenticated) {
+            await fetch("/api/auth/logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+        }
+
+    } catch(error) {}
+
+    window.location.href = "/";
+
+}
+
+</script>
+
+</body>
+</html>

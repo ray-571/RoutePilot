@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | RoutePilot</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #2F80ED;
+    --primary-dark: #216AC5;
+    --navy: #163A5F;
+    --background: #F7F9FC;
+    --surface: #FFFFFF;
+    --text: #263445;
+    --muted: #7B8797;
+    --border: #E7ECF3;
+    --soft: #F2F6FC;
+    --input-bg: #FFFFFF;
+    --shadow: 0 5px 20px rgba(22, 58, 95, 0.045);
+}
+
+body.dark {
+    --primary: #5B9CF0;
+    --primary-dark: #4388E0;
+    --navy: #DCEBFA;
+    --background: #111B29;
+    --surface: #192638;
+    --text: #E5ECF5;
+    --muted: #9BAABD;
+    --border: #2B3A4E;
+    --soft: #223249;
+    --input-bg: #192638;
+    --shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 27px 17px 18px;
+    transition: transform 0.25s ease, background 0.2s;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 10px;
+    margin-bottom: 42px;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: white;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.brand-name {
+    color: var(--navy);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.brand-tagline {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-top: 4px;
+}
+
+.nav-section {
+    margin-bottom: 28px;
+}
+
+.nav-label {
+    padding: 0 12px;
+    margin-bottom: 11px;
+    color: var(--muted);
+    opacity: 0.8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+}
+
+.nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 9px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.2s ease;
+}
+
+.nav-link:hover {
+    background: var(--soft);
+    color: var(--primary);
+}
+
+.nav-link.active {
+    background: var(--soft);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.nav-icon {
+    width: 20px;
+    min-width: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 17px 10px 5px;
+    border-top: 1px solid var(--border);
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.profile-avatar {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--soft);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.profile-name {
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.profile-role {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+/* MOBILE SIDEBAR */
+
+.sidebar-overlay {
+    display: none;
+}
+
+/* MAIN */
+
+.main {
+    width: calc(100% - 260px);
+    min-width: 0;
+    margin-left: 260px;
+    padding: 32px 38px 45px;
+    max-width: 1500px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.page-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+}
+
+.page-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.mobile-menu {
+    display: none;
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--navy);
+}
+
+.settings-container {
+    max-width: 900px;
+}
+
+.section-heading {
+    margin: 28px 0 13px;
+}
+
+.section-heading h2 {
+    font-size: 14px;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 21px 23px;
+    border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child {
+    border-bottom: 0;
+}
+
+.setting-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.setting-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.setting-description {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.6;
+}
+
+.theme-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.theme-option {
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.theme-option:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.theme-option.active {
+    background: var(--soft);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.setting-select {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 11px;
+    outline: none;
+    min-width: 145px;
+    cursor: pointer;
+}
+
+.setting-select:focus {
+    border-color: var(--primary);
+}
+
+.setting-toggle {
+    width: 42px;
+    height: 23px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.setting-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #C9D1DC;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.toggle-slider::before {
+    content: "";
+    width: 17px;
+    height: 17px;
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.setting-toggle input:checked + .toggle-slider {
+    background: var(--primary);
+}
+
+.setting-toggle input:checked + .toggle-slider::before {
+    transform: translateX(19px);
+}
+
+.action-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 20px 23px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.save-message {
+    color: #20A779;
+    font-size: 10px;
+    font-weight: 600;
+    min-height: 15px;
+    margin-top: 7px;
+}
+
+.info-card {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    padding: 17px 20px;
+    border-radius: 11px;
+    margin-top: 22px;
+}
+
+.info-card h3 {
+    font-size: 11px;
+    color: var(--navy);
+    margin-bottom: 7px;
+}
+
+.info-card p {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.footer-note {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 30px;
+    text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 760px) {
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 10px 0 30px rgba(0,0,0,0.15);
+    }
+
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(15, 35, 55, 0.4);
+        opacity: 0;
+        visibility: hidden;
+        transition: 0.25s;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 23px 17px 35px;
+    }
+
+    .mobile-menu {
+        display: block;
+    }
+
+    .page-title {
+        font-size: 21px;
+    }
+
+    .setting-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+        padding: 18px;
+    }
+
+    .theme-options {
+        width: 100%;
+    }
+
+    .theme-option {
+        flex: 1;
+    }
+
+    .setting-select {
+        width: 100%;
+    }
+
+    .action-row {
+        padding: 18px;
+    }
+
+    .action-buttons {
+        width: 100%;
+    }
+
+    .action-buttons button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 430px) {
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .action-buttons button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">R</div>
+            <div>
+                <div class="brand-name">RoutePilot</div>
+                <div class="brand-tagline">SMART JOURNEY PLANNER</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">MAIN MENU</div>
+
+            <nav class="nav-links">
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    <span>Plan Journey</span>
+                </a>
+
+                <a href="/saved-journeys" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    <span>Saved Journeys</span>
+                </a>
+
+                <a href="/travel-analytics" class="nav-link">
+                    <span class="nav-icon">▥</span>
+                    <span>Travel Analytics</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">PREFERENCES</div>
+
+            <nav class="nav-links">
+                <a href="/settings" class="nav-link active">
+                    <span class="nav-icon">⚙</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-avatar">RP</div>
+                <div>
+                    <div class="profile-name">RoutePilot User</div>
+                    <div class="profile-role">Journey Planner</div>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeSidebar()"
+    ></div>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="topbar-left">
+
+                <button
+                    class="mobile-menu"
+                    id="mobileMenuButton"
+                    onclick="toggleSidebar()"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                >☰</button>
+
+                <div>
+                    <h1 class="page-title">Settings</h1>
+                    <p class="page-subtitle">
+                        Customize your RoutePilot experience and preferences.
+                    </p>
+                </div>
+
+            </div>
+        </header>
+
+        <div class="settings-container">
+
+            <!-- APPEARANCE -->
+
+            <div class="section-heading">
+                <h2>Appearance</h2>
+                <p>Personalize how RoutePilot looks on your device.</p>
+            </div>
+
+            <section class="settings-card">
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">Display Theme</div>
+                        <div class="setting-description">
+                            Choose a light or dark appearance, or follow your device settings.
+                        </div>
+                    </div>
+
+                    <div class="theme-options">
+                        <button class="theme-option" data-theme="light" onclick="setTheme('light')">
+                            ☀ Light
+                        </button>
+
+                        <button class="theme-option" data-theme="dark" onclick="setTheme('dark')">
+                            ☾ Dark
+                        </button>
+
+                        <button class="theme-option" data-theme="system" onclick="setTheme('system')">
+                            ◉ System
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- MAP PREFERENCES -->
+
+            <div class="section-heading">
+                <h2>Map Preferences</h2>
+                <p>Set your preferred map display options.</p>
+            </div>
+
+            <section class="settings-card">
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">Default Map Layer</div>
+                        <div class="setting-description">
+                            Choose which map style should be preferred when opening the planner.
+                        </div>
+                    </div>
+
+                    <select class="setting-select" id="mapLayer">
+                        <option value="standard">Standard Map</option>
+                        <option value="satellite">Satellite Map</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">Show Place Markers</div>
+                        <div class="setting-description">
+                            Display discovered places along your route on the map.
+                        </div>
+                    </div>
+
+                    <label class="setting-toggle">
+                        <input type="checkbox" id="placeMarkers" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+            </section>
+
+            <!-- NAVIGATION PREFERENCES -->
+
+            <div class="section-heading">
+                <h2>Navigation Preferences</h2>
+                <p>Customize your live navigation experience.</p>
+            </div>
+
+            <section class="settings-card">
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">Off-Route Alerts</div>
+                        <div class="setting-description">
+                            Show a warning when your live location moves away from the planned route.
+                        </div>
+                    </div>
+
+                    <label class="setting-toggle">
+                        <input type="checkbox" id="offRouteAlerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-title">Navigation Location Updates</div>
+                        <div class="setting-description">
+                            Use your device location while live navigation is active.
+                            Location access also requires browser permission.
+                        </div>
+                    </div>
+
+                    <span style="font-size:10px;color:var(--muted);font-weight:600;">
+                        Browser controlled
+                    </span>
+                </div>
+
+            </section>
+
+            <!-- SAVE PREFERENCES -->
+
+            <div class="section-heading">
+                <h2>Preferences Management</h2>
+                <p>Save your choices or restore the default settings.</p>
+            </div>
+
+            <section class="settings-card">
+
+                <div class="action-row">
+
+                    <div>
+                        <div class="setting-title">Your Preferences</div>
+                        <div class="setting-description">
+                            Settings are stored locally in this browser.
+                        </div>
+                        <div class="save-message" id="saveMessage"></div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn" onclick="resetSettings()">
+                            Reset Defaults
+                        </button>
+
+                        <button class="btn btn-primary" onclick="saveSettings()">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <div class="info-card">
+                <h3>About RoutePilot Settings</h3>
+                <p>
+                    Your appearance and preferences are stored in this browser.
+                    Clearing browser site data may reset these choices.
+                    Location access is controlled separately by your browser.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="footer-note">
+            RoutePilot — Smart Journey Planner
+        </div>
+
+    </main>
+</div>
+
+<script>
+const SETTINGS_KEY = "routepilot_settings";
+
+const defaultSettings = {
+    theme: "system",
+    mapLayer: "standard",
+    placeMarkers: true,
+    offRouteAlerts: true
+};
+
+let settings = { ...defaultSettings };
+let systemThemeQuery = null;
+
+/* SIDEBAR */
+
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuButton = document.getElementById("mobileMenuButton");
+
+    const isOpen = sidebar.classList.toggle("open");
+
+    overlay.classList.toggle("active", isOpen);
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    document.body.style.overflow = isOpen ? "hidden" : "";
+}
+
+function closeSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuButton = document.getElementById("mobileMenuButton");
+
+    sidebar.classList.remove("open");
+    overlay.classList.remove("active");
+    menuButton.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeSidebar();
+    }
+});
+
+/* SETTINGS STORAGE */
+
+function getStoredSettings() {
+    try {
+        const stored = localStorage.getItem(SETTINGS_KEY);
+
+        if (stored) {
+            const parsed = JSON.parse(stored);
+
+            settings = {
+                ...defaultSettings,
+                ...parsed
+            };
+        } else {
+            settings = { ...defaultSettings };
+        }
+
+    } catch (error) {
+        console.error("Unable to read saved settings:", error);
+        settings = { ...defaultSettings };
+    }
+}
+
+function persistSettings() {
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+        // Notify other open RoutePilot pages in this tab.
+        window.dispatchEvent(new CustomEvent("routepilot-settings-changed", {
+            detail: { ...settings }
+        }));
+
+        return true;
+
+    } catch (error) {
+        console.error("Unable to save settings:", error);
+        return false;
+    }
+}
+
+/* THEME */
+
+function getSystemTheme() {
+    return window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+}
+
+function applyTheme(theme) {
+    const effectiveTheme = theme === "system"
+        ? getSystemTheme()
+        : theme;
+
+    document.body.classList.toggle(
+        "dark",
+        effectiveTheme === "dark"
+    );
+
+    document.documentElement.style.colorScheme = effectiveTheme;
+
+    document.querySelectorAll(".theme-option").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.theme === theme
+        );
+    });
+}
+
+function setTheme(theme) {
+    if (!["light", "dark", "system"].includes(theme)) {
+        return;
+    }
+
+    settings.theme = theme;
+    applyTheme(theme);
+
+    if (persistSettings()) {
+        showSaveMessage("✓ Theme preference saved.");
+    } else {
+        showSaveMessage("Unable to save theme preference.");
+    }
+}
+
+/* POPULATE SETTINGS */
+
+function populateSettings() {
+    document.getElementById("mapLayer").value =
+        settings.mapLayer || "standard";
+
+    document.getElementById("placeMarkers").checked =
+        settings.placeMarkers !== false;
+
+    document.getElementById("offRouteAlerts").checked =
+        settings.offRouteAlerts !== false;
+
+    applyTheme(settings.theme || "system");
+}
+
+/* SAVE */
+
+function showSaveMessage(message) {
+    const element = document.getElementById("saveMessage");
+
+    element.textContent = message;
+
+    clearTimeout(showSaveMessage.timeout);
+
+    showSaveMessage.timeout = setTimeout(() => {
+        element.textContent = "";
+    }, 3000);
+}
+
+function saveSettings() {
+    settings.mapLayer =
+        document.getElementById("mapLayer").value;
+
+    settings.placeMarkers =
+        document.getElementById("placeMarkers").checked;
+
+    settings.offRouteAlerts =
+        document.getElementById("offRouteAlerts").checked;
+
+    if (persistSettings()) {
+        showSaveMessage("✓ Preferences saved successfully.");
+    } else {
+        showSaveMessage("Unable to save preferences in this browser.");
+    }
+}
+
+/* RESET */
+
+function resetSettings() {
+    settings = { ...defaultSettings };
+
+    populateSettings();
+
+    if (persistSettings()) {
+        showSaveMessage("✓ Default settings restored.");
+    } else {
+        showSaveMessage("Unable to restore settings.");
+    }
+}
+
+/* SHARED SETTINGS ACCESS */
+
+function getRoutePilotSettings() {
+    return { ...settings };
+}
+
+window.getRoutePilotSettings = getRoutePilotSettings;
+
+/* SYNC BETWEEN OPEN TABS */
+
+window.addEventListener("storage", function(event) {
+    if (event.key === SETTINGS_KEY) {
+        getStoredSettings();
+        populateSettings();
+    }
+});
+
+/* SYSTEM THEME CHANGES */
+
+if (window.matchMedia) {
+    systemThemeQuery = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    );
+
+    const handleSystemThemeChange = () => {
+        if (settings.theme === "system") {
+            applyTheme("system");
+        }
+    };
+
+    if (systemThemeQuery.addEventListener) {
+        systemThemeQuery.addEventListener(
+            "change",
+            handleSystemThemeChange
+        );
+    } else {
+        systemThemeQuery.addListener(handleSystemThemeChange);
+    }
+}
+
+/* INITIALIZATION */
+
+document.addEventListener("DOMContentLoaded", function() {
+    getStoredSettings();
+    populateSettings();
+});
+</script>
+
+</body>
+</html>
